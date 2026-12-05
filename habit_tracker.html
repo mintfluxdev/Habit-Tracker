@@ -1,0 +1,3751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Habit Tracker</title>
+
+  <!-- Pinned Supabase JS SDK v2.45.4 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+
+  <!-- Google Fonts: 5 Journal Font Pairings -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Patrick+Hand&family=Playfair+Display:ital,wght@0,500;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================
+       PAPER THEMES & FONT TOKENS
+       ========================================================= */
+    :root,
+    [data-theme="cream"] {
+      --paper-bg: #F9F5EB;
+      --paper-surface: #F3EEE1;
+      --grid-line: rgba(118, 108, 92, 0.13);
+      --ink: #2C2A29;
+      --ink-muted: #6A645E;
+      --pencil-border: rgba(44, 42, 41, 0.28);
+      --pencil-strong: rgba(44, 42, 41, 0.56);
+      --accent-red: #B83B3B;
+      --accent-green: #2E6F40;
+      --accent-blue: #234E70;
+      --accent-amber: #9A6324;
+      --today-tint: rgba(184, 59, 59, 0.08);
+      --font-heading: 'Caveat', 'Patrick Hand', cursive, sans-serif;
+      --font-body: 'Patrick Hand', cursive, sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    [data-theme="white"] {
+      --paper-bg: #FCFCFA;
+      --paper-surface: #F4F4F0;
+      --grid-line: rgba(100, 108, 118, 0.12);
+      --ink: #242424;
+      --ink-muted: #666A70;
+      --pencil-border: rgba(36, 36, 36, 0.24);
+      --pencil-strong: rgba(36, 36, 36, 0.52);
+      --accent-red: #B83B3B;
+      --accent-green: #2E6F40;
+      --accent-blue: #234E70;
+      --accent-amber: #9A6324;
+      --today-tint: rgba(184, 59, 59, 0.07);
+    }
+
+    [data-theme="gray"] {
+      --paper-bg: #F1F2EE;
+      --paper-surface: #E7E9E3;
+      --grid-line: rgba(88, 94, 92, 0.14);
+      --ink: #262827;
+      --ink-muted: #5F6461;
+      --pencil-border: rgba(38, 40, 39, 0.28);
+      --pencil-strong: rgba(38, 40, 39, 0.56);
+      --accent-red: #B43A3A;
+      --accent-green: #2C6A3E;
+      --accent-blue: #214B6B;
+      --accent-amber: #956022;
+      --today-tint: rgba(180, 58, 58, 0.08);
+    }
+
+    [data-theme="vintage"] {
+      --paper-bg: #F4EBD9;
+      --paper-surface: #ECE0C8;
+      --grid-line: rgba(124, 100, 68, 0.16);
+      --ink: #312921;
+      --ink-muted: #706253;
+      --pencil-border: rgba(49, 41, 33, 0.30);
+      --pencil-strong: rgba(49, 41, 33, 0.58);
+      --accent-red: #AD3434;
+      --accent-green: #2C693B;
+      --accent-blue: #204969;
+      --accent-amber: #8E581E;
+      --today-tint: rgba(173, 52, 52, 0.09);
+    }
+
+    [data-font="classic"] {
+      --font-heading: 'Caveat', 'Patrick Hand', cursive, sans-serif;
+      --font-body: 'Patrick Hand', cursive, sans-serif;
+    }
+
+    [data-font="typewriter"] {
+      --font-heading: 'IBM Plex Mono', ui-monospace, monospace;
+      --font-body: 'IBM Plex Mono', ui-monospace, monospace;
+    }
+
+    [data-font="script"] {
+      --font-heading: 'Caveat', cursive, sans-serif;
+      --font-body: 'Caveat', cursive, sans-serif;
+    }
+
+    [data-font="serif"] {
+      --font-heading: 'Playfair Display', Georgia, serif;
+      --font-body: 'Playfair Display', Georgia, serif;
+    }
+
+    [data-font="minimal"] {
+      --font-heading: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    /* =========================================================
+       RESET & GRAPH-PAPER NOTEBOOK SURFACE
+       ========================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--paper-bg);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.45;
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 22px 22px;
+      background-attachment: fixed;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, p { margin: 0; }
+
+    button, input, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    .hidden { display: none !important; }
+
+    /* =========================================================
+       LAYOUT & TYPOGRAPHY UTILITIES
+       ========================================================= */
+    .app-shell {
+      width: 100%;
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 16px 12px 48px;
+    }
+
+    @media (min-width: 640px) {
+      .app-shell { padding: 24px 24px 56px; }
+    }
+
+    .font-hand { font-family: var(--font-heading); }
+    .font-body { font-family: var(--font-body); }
+    .font-mono { font-family: var(--font-mono); }
+
+    .text-muted { color: var(--ink-muted); }
+    .text-red { color: var(--accent-red); }
+    .text-green { color: var(--accent-green); }
+    .text-blue { color: var(--accent-blue); }
+
+    .truncate {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .page-header {
+      position: relative;
+      z-index: 50;
+      border-bottom: 1.5px solid var(--pencil-strong);
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+    }
+
+    .header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .header-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .page-title {
+      font-family: var(--font-heading);
+      font-size: 1.95rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      line-height: 1.1;
+    }
+
+    @media (min-width: 640px) {
+      .page-title { font-size: 2.35rem; }
+    }
+
+    .page-subtitle {
+      font-size: 0.92rem;
+      color: var(--ink-muted);
+      line-height: 1.2;
+      margin-top: 2px;
+    }
+
+    .section-title {
+      font-family: var(--font-heading);
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      margin-bottom: 8px;
+    }
+
+    /* =========================================================
+       PENCIL CARDS, INPUTS & BUTTONS
+       ========================================================= */
+    .nb-card {
+      border: 1px solid var(--pencil-border);
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.44);
+      padding: 16px;
+    }
+
+    .nb-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--pencil-border);
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.48);
+      color: var(--ink);
+      padding: 7px 12px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease;
+    }
+
+    .nb-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.84);
+      border-color: var(--pencil-strong);
+      transform: translateY(-1px);
+      box-shadow: 0 2px 6px rgba(44, 42, 41, 0.08);
+    }
+
+    .nb-btn:active:not(:disabled) {
+      transform: translateY(1px) scale(0.985);
+      box-shadow: none;
+    }
+
+    .nb-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .nb-btn-icon {
+      padding: 8px;
+    }
+
+    .nb-btn-primary {
+      border-color: rgba(46, 111, 64, 0.52);
+      background: rgba(46, 111, 64, 0.10);
+      color: var(--accent-green);
+      font-weight: 600;
+    }
+
+    .nb-btn-blue {
+      border-color: rgba(35, 78, 112, 0.48);
+      background: rgba(35, 78, 112, 0.08);
+      color: var(--accent-blue);
+      font-weight: 600;
+    }
+
+    .nb-btn-danger {
+      border-color: rgba(184, 59, 59, 0.48);
+      background: rgba(184, 59, 59, 0.08);
+      color: var(--accent-red);
+      font-weight: 600;
+    }
+
+    .nb-btn-link {
+      background: none;
+      border: none;
+      padding: 4px 2px;
+      color: var(--ink-muted);
+      font-size: 0.92rem;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+    }
+
+    .nb-btn-link:hover { color: var(--ink); }
+
+    .nb-input,
+    .nb-textarea {
+      width: 100%;
+      border: 1px solid var(--pencil-border);
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.84);
+      padding: 8px 10px;
+      font-size: 1rem;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.14s ease;
+    }
+
+    .nb-input:focus,
+    .nb-textarea:focus {
+      border-color: var(--accent-blue);
+    }
+
+    .nb-input:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .nb-label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    /* =========================================================
+       HOME STATUS BADGES (STREAK + CLOUD SYNC)
+       ========================================================= */
+    .streak-badge,
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 9px;
+      border: 1px solid var(--pencil-border);
+      background: rgba(255, 255, 255, 0.48);
+      border-radius: 3px;
+      line-height: 1.1;
+    }
+
+    .streak-badge.is-active {
+      border-color: rgba(184, 59, 59, 0.48);
+      background: rgba(184, 59, 59, 0.07);
+      animation: streakPop 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .streak-badge.is-pending {
+      border-color: rgba(154, 99, 36, 0.5);
+      background: rgba(154, 99, 36, 0.07);
+    }
+
+    .streak-count {
+      font-family: var(--font-heading);
+      font-size: 1.2rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .streak-hint {
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      color: var(--accent-amber);
+      margin-top: 2px;
+    }
+
+    .sync-badge {
+      cursor: pointer;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--ink-muted);
+      transition: background-color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .sync-badge:hover {
+      background: rgba(255, 255, 255, 0.8);
+      border-color: var(--pencil-strong);
+    }
+
+    .sync-badge.is-synced {
+      color: var(--accent-green);
+      border-color: rgba(46, 111, 64, 0.4);
+    }
+
+    .sync-badge.is-syncing {
+      color: var(--accent-blue);
+      border-color: rgba(35, 78, 112, 0.4);
+    }
+
+    .sync-badge.is-offline {
+      color: var(--accent-amber);
+      border-color: rgba(154, 99, 36, 0.45);
+    }
+
+    /* =========================================================
+       HABIT TABLE & STICKY COLUMN (Z-INDEX 10 / 20)
+       ========================================================= */
+    .nb-table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--pencil-strong);
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .nb-table {
+      border-collapse: separate;
+      border-spacing: 0;
+      width: max-content;
+      min-width: 100%;
+    }
+
+    .nb-table th,
+    .nb-table td {
+      border-right: 1px solid var(--pencil-border);
+      border-bottom: 1px solid var(--pencil-border);
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    .nb-table tr:last-child td { border-bottom: none; }
+    .nb-table th:last-child,
+    .nb-table td:last-child { border-right: none; }
+
+    .sticky-col {
+      position: sticky;
+      left: 0;
+      background-color: var(--paper-bg);
+      z-index: 10;
+      text-align: left !important;
+      border-right: 1.5px solid var(--pencil-strong) !important;
+      min-width: 150px;
+      max-width: 195px;
+      padding: 6px 10px;
+    }
+
+    .sticky-corner {
+      position: sticky;
+      left: 0;
+      background-color: var(--paper-bg);
+      z-index: 20;
+      text-align: left !important;
+      border-right: 1.5px solid var(--pencil-strong) !important;
+      padding: 6px 10px;
+    }
+
+    .day-cell {
+      width: 34px;
+      min-width: 34px;
+      height: 36px;
+      padding: 0;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.12s ease;
+    }
+
+    .day-cell:hover { background-color: rgba(44, 42, 41, 0.06); }
+    .today-col { background-color: var(--today-tint); }
+
+    @keyframes drawInk {
+      from { stroke-dashoffset: 48; opacity: 0.35; }
+      to { stroke-dashoffset: 0; opacity: 1; }
+    }
+
+    @keyframes markPop {
+      0% { transform: scale(0.72); opacity: 0.3; }
+      65% { transform: scale(1.1); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes streakPop {
+      0% { transform: scale(0.94); }
+      50% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+
+    .ink-draw {
+      stroke-dasharray: 48;
+      stroke-dashoffset: 0;
+      animation: drawInk 0.2s ease-out forwards;
+    }
+
+    .day-cell svg {
+      transform-origin: center;
+      animation: markPop 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* =========================================================
+       SLEEP TRACKER & ANALYSIS
+       ========================================================= */
+    .sleep-section {
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid var(--pencil-border);
+    }
+
+    .sleep-hit-col {
+      cursor: pointer;
+      fill: transparent;
+      transition: fill 0.12s ease;
+    }
+
+    .sleep-hit-col:hover { fill: rgba(35, 78, 112, 0.08); }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    @media (min-width: 640px) {
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(44, 42, 41, 0.08);
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent-blue);
+      opacity: 0.78;
+    }
+
+    /* =========================================================
+       THEME & FONT PICKERS
+       ========================================================= */
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .theme-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .font-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .font-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    .swatch {
+      width: 100%;
+      height: 36px;
+      border-radius: 2px;
+      border: 1px solid rgba(0, 0, 0, 0.24);
+    }
+
+    .choice-active {
+      border-color: var(--accent-blue) !important;
+      background: rgba(35, 78, 112, 0.09) !important;
+    }
+
+    /* =========================================================
+       MANAGE HABITS DRAG-AND-DROP
+       ========================================================= */
+    .manage-habit-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--pencil-border);
+      background: rgba(255, 255, 255, 0.52);
+      border-radius: 3px;
+      user-select: none;
+      transition: background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .manage-habit-row.is-dragging {
+      background-color: var(--paper-surface);
+      border: 1.5px solid var(--accent-blue);
+      box-shadow: 0 10px 24px rgba(44, 42, 41, 0.18);
+      position: relative;
+      z-index: 40;
+      opacity: 0.96;
+    }
+
+    .drag-handle {
+      touch-action: none;
+      user-select: none;
+      cursor: grab;
+      padding: 6px 4px;
+      color: var(--ink-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .drag-handle:active {
+      cursor: grabbing;
+      color: var(--ink);
+    }
+
+    /* =========================================================
+       REUSABLE AUTH COMPONENT
+       ========================================================= */
+    .auth-tabs {
+      display: flex;
+      gap: 8px;
+      border-bottom: 1.5px solid var(--pencil-strong);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+
+    .auth-tab {
+      flex: 1;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      padding: 7px 10px;
+    }
+
+    .password-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .password-wrap .nb-input {
+      padding-right: 54px;
+    }
+
+    .password-toggle {
+      position: absolute;
+      right: 6px;
+      background: none;
+      border: none;
+      padding: 4px 6px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      cursor: pointer;
+    }
+
+    .password-toggle:hover { color: var(--ink); }
+
+    .auth-alert {
+      font-size: 0.92rem;
+      line-height: 1.35;
+      padding: 8px 10px;
+      border-radius: 3px;
+      border: 1px solid transparent;
+    }
+
+    .auth-alert.is-error {
+      color: var(--accent-red);
+      background: rgba(184, 59, 59, 0.08);
+      border-color: rgba(184, 59, 59, 0.32);
+    }
+
+    .auth-alert.is-success {
+      color: var(--accent-green);
+      background: rgba(46, 111, 64, 0.08);
+      border-color: rgba(46, 111, 64, 0.32);
+    }
+
+    /* =========================================================
+       SLIDE-OUT DRAWER (900 / 950)
+       ========================================================= */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(30, 27, 24, 0.36);
+      z-index: 900;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer-panel {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 280px;
+      max-width: 84vw;
+      background-color: var(--paper-bg);
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 22px 22px;
+      border-right: 1.5px solid var(--pencil-strong);
+      z-index: 950;
+      transform: translateX(-102%);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      box-shadow: 6px 0 24px rgba(0, 0, 0, 0.12);
+    }
+
+    .drawer-panel.open { transform: translateX(0); }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px;
+      border-bottom: 1.5px solid var(--pencil-strong);
+    }
+
+    .drawer-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .drawer-item {
+      width: 100%;
+      justify-content: flex-start;
+      padding: 10px 12px;
+      font-family: var(--font-heading);
+      font-size: 1.5rem;
+      font-weight: 700;
+      line-height: 1;
+      opacity: 0;
+      transform: translateX(-14px);
+      transition:
+        opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 0.16s ease,
+        border-color 0.16s ease;
+    }
+
+    .drawer-panel.open .drawer-item {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .drawer-panel.open .drawer-item:nth-child(1) { transition-delay: 0.04s; }
+    .drawer-panel.open .drawer-item:nth-child(2) { transition-delay: 0.08s; }
+    .drawer-panel.open .drawer-item:nth-child(3) { transition-delay: 0.12s; }
+    .drawer-panel.open .drawer-item:nth-child(4) { transition-delay: 0.16s; }
+    .drawer-panel.open .drawer-item:nth-child(5) { transition-delay: 0.20s; }
+
+    /* =========================================================
+       MODALS (1100), TOAST (1200), WELCOME (1300), LOGIN (1350)
+       ========================================================= */
+    @keyframes backdropFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes modalPopUp {
+      from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes viewSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes panelSlideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-8px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes welcomeStaggerIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes strokeDrawSlow {
+      from { stroke-dashoffset: 220; opacity: 0.25; }
+      to { stroke-dashoffset: 0; opacity: 1; }
+    }
+
+    #monthlyView:not(.hidden),
+    #yearlyView:not(.hidden),
+    #themeView:not(.hidden),
+    #manageView:not(.hidden),
+    #settingsView:not(.hidden),
+    #accountView:not(.hidden) {
+      animation: viewSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    #inlineAddHabitBox:not(.hidden),
+    #legalLinksBox:not(.hidden) {
+      animation: panelSlideDown 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(30, 27, 24, 0.44);
+      z-index: 1100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop:not(.hidden) {
+      animation: backdropFadeIn 0.2s ease-out both;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      background-color: var(--paper-bg);
+      background-image:
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 22px 22px;
+      border: 1.5px solid var(--pencil-strong);
+      border-radius: 4px;
+      padding: 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+    }
+
+    .modal-backdrop:not(.hidden) .modal-card {
+      animation: modalPopUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .nb-toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(18px) scale(0.96);
+      z-index: 1200;
+      background-color: var(--ink);
+      color: var(--paper-bg);
+      padding: 8px 16px;
+      border-radius: 4px;
+      font-size: 0.95rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .nb-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+
+    .onboarding-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: var(--paper-bg);
+      background-image:
+        radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.38) 0%, rgba(44, 42, 41, 0.045) 100%),
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 100% 100%, 22px 22px, 22px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 24px 18px;
+      overflow-y: auto;
+    }
+
+    .welcome-overlay { z-index: 1300; }
+    .login-overlay { z-index: 1350; }
+
+    /* Handcrafted Notebook Title-Page Frame with Delicate Pencil Corner Ticks */
+    .journal-frame {
+      position: relative;
+      width: 100%;
+      max-width: 450px;
+      min-height: min(620px, calc(100vh - 48px));
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 32px 24px 28px;
+      border: 1px solid var(--pencil-border);
+      background: rgba(255, 255, 255, 0.22);
+      border-radius: 3px;
+    }
+
+    .journal-frame::before,
+    .journal-frame::after,
+    .journal-corner-bl,
+    .journal-corner-br {
+      content: '';
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      pointer-events: none;
+    }
+
+    .journal-frame::before {
+      top: -1px;
+      left: -1px;
+      border-top: 2px solid var(--pencil-strong);
+      border-left: 2px solid var(--pencil-strong);
+    }
+
+    .journal-frame::after {
+      top: -1px;
+      right: -1px;
+      border-top: 2px solid var(--pencil-strong);
+      border-right: 2px solid var(--pencil-strong);
+    }
+
+    .journal-corner-bl {
+      bottom: -1px;
+      left: -1px;
+      border-bottom: 2px solid var(--pencil-strong);
+      border-left: 2px solid var(--pencil-strong);
+    }
+
+    .journal-corner-br {
+      bottom: -1px;
+      right: -1px;
+      border-bottom: 2px solid var(--pencil-strong);
+      border-right: 2px solid var(--pencil-strong);
+    }
+
+    .onboarding-inner {
+      width: 100%;
+      max-width: 390px;
+      margin: 0 auto;
+    }
+
+    /* Welcome Staggered Entrance & Hand-Drawn Flourishes */
+    .welcome-overlay:not(.hidden) .welcome-anim-1,
+    .login-overlay:not(.hidden) .welcome-anim-1 {
+      animation: welcomeStaggerIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both;
+    }
+
+    .welcome-overlay:not(.hidden) .welcome-anim-2,
+    .login-overlay:not(.hidden) .welcome-anim-2 {
+      animation: welcomeStaggerIn 0.44s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
+    }
+
+    .welcome-overlay:not(.hidden) .welcome-anim-3,
+    .login-overlay:not(.hidden) .welcome-anim-3 {
+      animation: welcomeStaggerIn 0.44s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both;
+    }
+
+    .welcome-overlay:not(.hidden) .welcome-anim-4 {
+      animation: welcomeStaggerIn 0.44s cubic-bezier(0.22, 1, 0.36, 1) 0.34s both;
+    }
+
+    .welcome-overlay:not(.hidden) .welcome-anim-5 {
+      animation: welcomeStaggerIn 0.44s cubic-bezier(0.22, 1, 0.36, 1) 0.44s both;
+    }
+
+    .welcome-overlay:not(.hidden) .flourish-draw {
+      stroke-dasharray: 220;
+      stroke-dashoffset: 220;
+      animation: strokeDrawSlow 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.18s forwards;
+    }
+
+    .welcome-overlay:not(.hidden) .squiggle-draw {
+      stroke-dasharray: 220;
+      stroke-dashoffset: 220;
+      animation: strokeDrawSlow 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.34s forwards;
+    }
+
+    .welcome-input-wrap {
+      position: relative;
+      max-width: 300px;
+      margin: 0 auto;
+    }
+
+    .welcome-underline-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1.5px dotted var(--pencil-strong);
+      padding: 8px 4px;
+      font-family: var(--font-heading);
+      font-size: 1.85rem;
+      color: var(--ink);
+      outline: none;
+      text-align: center;
+      transition: border-color 0.2s ease;
+    }
+
+    .welcome-input-focus-bar {
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      width: 0;
+      height: 2px;
+      background-color: var(--accent-blue);
+      transform: translateX(-50%);
+      transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .welcome-underline-input:focus {
+      border-bottom-color: transparent;
+    }
+
+    .welcome-underline-input:focus + .welcome-input-focus-bar {
+      width: 100%;
+    }
+
+    .welcome-underline-input::placeholder { color: var(--ink-muted); opacity: 0.65; }
+
+    .welcome-cta-btn {
+      padding: 12px 28px;
+      border-color: var(--pencil-strong);
+      font-family: var(--font-heading);
+      font-size: 1.75rem;
+      font-weight: 700;
+      box-shadow: 0 2px 0 rgba(44, 42, 41, 0.16);
+    }
+
+    .welcome-cta-btn:hover {
+      box-shadow: 0 4px 10px rgba(44, 42, 41, 0.12);
+    }
+
+    .welcome-cta-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(44, 42, 41, 0.16);
+    }
+
+    .welcome-cta-arrow {
+      display: inline-block;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .welcome-cta-btn:hover .welcome-cta-arrow,
+    .welcome-cta-btn:focus-visible .welcome-cta-arrow {
+      transform: translateX(5px);
+    }
+
+    /* Small Flex Helpers */
+    .stack-sm { display: flex; flex-direction: column; gap: 10px; }
+    .stack-md { display: flex; flex-direction: column; gap: 16px; }
+    .stack-lg { display: flex; flex-direction: column; gap: 22px; }
+    .row-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .row-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .divider-top { border-top: 1px solid var(--pencil-border); padding-top: 14px; margin-top: 14px; }
+
+    /* =========================================================
+       REDUCED MOTION ACCESSIBILITY
+       ========================================================= */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .drawer-item {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+      .flourish-draw,
+      .squiggle-draw {
+        stroke-dashoffset: 0 !important;
+      }
+    }
+  </style>
+</head>
+<body data-theme="cream" data-font="classic">
+
+  <!-- =========================================================
+       ONBOARDING STEP 1: LOGIN SCREEN (Z-INDEX 1350)
+       ========================================================= -->
+  <section id="loginOnboardingScreen" class="onboarding-overlay login-overlay hidden" aria-label="Sign in to Habit Tracker">
+    <div class="journal-frame">
+      <span class="journal-corner-bl" aria-hidden="true"></span>
+      <span class="journal-corner-br" aria-hidden="true"></span>
+
+      <div class="onboarding-inner welcome-anim-1" style="text-align:center; padding-top:4px;">
+        <h1 class="font-hand" style="font-size:3.1rem; font-weight:700; line-height:1.1;">Habit Tracker</h1>
+        <p class="text-muted" style="font-size:1.05rem; margin-top:6px;">
+          Sign in to back up and sync your habits across devices.
+        </p>
+      </div>
+
+      <div class="onboarding-inner welcome-anim-2" style="margin-top:auto; margin-bottom:auto; padding:20px 0;">
+        <div id="onboardingAuthMount" class="nb-card"></div>
+        <div class="welcome-anim-3" style="text-align:center; margin-top:14px;">
+          <button id="continueWithoutAccountBtn" type="button" class="nb-btn-link">
+            Continue without an account
+          </button>
+        </div>
+      </div>
+
+      <div style="height:4px;"></div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       ONBOARDING STEP 2: WELCOME SCREEN (Z-INDEX 1300)
+       ========================================================= -->
+  <section id="welcomeScreen" class="onboarding-overlay welcome-overlay hidden" aria-label="Welcome to Habit Tracker">
+    <div class="journal-frame">
+      <span class="journal-corner-bl" aria-hidden="true"></span>
+      <span class="journal-corner-br" aria-hidden="true"></span>
+
+      <div class="onboarding-inner welcome-anim-1" style="text-align:center; padding-top:8px;">
+        <!-- Minimal Hand-Drawn Fountain-Pen Nib Flourish -->
+        <svg width="46" height="32" viewBox="0 0 46 32" fill="none" style="display:block; margin:0 auto 6px;" aria-hidden="true">
+          <path class="flourish-draw" d="M23 3 L30 16 L26 24 L20 24 L16 16 Z" stroke="var(--pencil-strong)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+          <path class="flourish-draw" d="M23 3 L23 15" stroke="var(--accent-blue)" stroke-width="1.3" stroke-linecap="round" />
+          <circle cx="23" cy="16" r="1.6" fill="var(--accent-blue)" />
+          <path class="flourish-draw" d="M8 28 C14 25.5, 32 25.5, 38 28" stroke="var(--pencil-border)" stroke-width="1.2" stroke-linecap="round" />
+        </svg>
+        <h1 class="font-hand" style="font-size:3.25rem; font-weight:700; line-height:1.05;">Habit Tracker</h1>
+      </div>
+
+      <div class="onboarding-inner" style="margin-top:auto; margin-bottom:auto; text-align:center; padding:24px 0;">
+        <div class="welcome-anim-2" style="margin-bottom:34px;">
+          <p class="font-hand text-blue" style="font-size:2.15rem; line-height:1.25;">
+            "Every little progress tells a story."
+          </p>
+          <!-- Delicate Hand-Drawn Underline Squiggle -->
+          <svg width="168" height="12" viewBox="0 0 168 12" fill="none" style="display:block; margin:6px auto 0;" aria-hidden="true">
+            <path class="squiggle-draw" d="M4 7 C28 2.5, 52 10.5, 84 6 C116 1.5, 140 9.5, 164 5.5" stroke="var(--accent-blue)" stroke-width="1.5" stroke-linecap="round" opacity="0.62" />
+          </svg>
+        </div>
+
+        <div class="welcome-input-wrap welcome-anim-4">
+          <label for="welcomeNameInput" class="text-muted" style="display:block; font-size:1.05rem; margin-bottom:6px;">
+            What should we call you?
+          </label>
+          <input
+            id="welcomeNameInput"
+            type="text"
+            maxlength="40"
+            placeholder="Enter your name"
+            autocomplete="given-name"
+            class="welcome-underline-input"
+          />
+          <span class="welcome-input-focus-bar" aria-hidden="true"></span>
+        </div>
+      </div>
+
+      <div class="onboarding-inner welcome-anim-5" style="text-align:center; padding-bottom:6px;">
+        <button id="startProgressBtn" type="button" class="nb-btn welcome-cta-btn">
+          <span>Start Your Progress</span>
+          <span aria-hidden="true" class="text-green welcome-cta-arrow">→</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       TOP-LEFT 3-LINE SLIDE-OUT DRAWER (5 ITEMS)
+       ========================================================= -->
+  <div id="drawerBackdrop" class="drawer-backdrop" aria-hidden="true"></div>
+  <aside id="navDrawer" class="drawer-panel" aria-label="Habit Tracker Navigation">
+    <div class="drawer-header">
+      <span id="drawerGreeting" class="font-hand truncate" style="font-size:1.6rem; font-weight:700;">Habit Tracker</span>
+      <button id="closeDrawerBtn" type="button" class="nb-btn font-mono" style="padding:4px 9px; font-size:0.78rem;" aria-label="Close Menu">✕</button>
+    </div>
+
+    <nav class="drawer-nav">
+      <button id="menuHomeBtn" type="button" class="nb-btn drawer-item">Home</button>
+      <button id="menuAnalysisBtn" type="button" class="nb-btn drawer-item">Analysis</button>
+      <button id="menuThemeBtn" type="button" class="nb-btn drawer-item">Theme</button>
+      <button id="menuManageHabitBtn" type="button" class="nb-btn drawer-item">Manage Habit</button>
+      <button id="menuSettingsBtn" type="button" class="nb-btn drawer-item">Settings</button>
+    </nav>
+  </aside>
+
+  <!-- =========================================================
+       MAIN APPLICATION SHELL
+       ========================================================= -->
+  <div class="app-shell">
+
+    <!-- =======================================================
+         VIEW 1: HOME — MONTHLY HABIT TRACKER (DEFAULT)
+         ======================================================= -->
+    <main id="monthlyView">
+      <header class="page-header">
+        <div class="header-row">
+          <div class="header-left">
+            <button data-open-drawer type="button" class="nb-btn nb-btn-icon" title="Open Menu" aria-label="Open Menu">
+              <svg width="20" height="16" viewBox="0 0 20 16" fill="none" aria-hidden="true">
+                <path d="M1.5 2.5 C6 2.1, 14 2.8, 18.5 2.3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+                <path d="M1.5 8.1 C7 7.8, 13.5 8.4, 18.5 7.9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+                <path d="M1.5 13.7 C6.5 13.4, 14 14.0, 18.5 13.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+              </svg>
+            </button>
+            <h1 id="monthHeading" class="page-title">DECEMBER 2026</h1>
+          </div>
+
+          <div class="header-right">
+            <!-- Daily Streak Counter -->
+            <div id="streakBadge" class="streak-badge" title="Daily habit streak">
+              <svg width="15" height="17" viewBox="0 0 18 20" fill="none" aria-hidden="true">
+                <path id="streakFlameOuter" d="M9.2 1.8 C11.4 4.8, 15.2 7.5, 14.8 12.2 C14.5 15.7, 11.9 18.2, 8.9 18.2 C5.6 18.2, 3.2 15.8, 3.3 12.4 C3.4 9.5, 5.2 7.4, 6.2 5.6 C6.5 7.2, 7.4 7.8, 7.7 7.2 C7.8 5.2, 8.3 3.4, 9.2 1.8 Z" stroke="#6A645E" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+                <path id="streakFlameInner" d="M9.0 10.6 C10.4 12.0, 11.2 13.4, 10.9 14.9 C10.6 16.0, 9.8 16.6, 8.9 16.6 C7.8 16.6, 7.1 15.8, 7.2 14.6 C7.3 13.2, 8.1 12.1, 9.0 10.6 Z" stroke="#6A645E" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+              </svg>
+              <div style="display:flex; flex-direction:column;">
+                <span id="streakCountText" class="streak-count">0 Days</span>
+                <span id="streakHintText" class="streak-hint hidden">tick 1 today</span>
+              </div>
+            </div>
+
+            <!-- Subtle Cloud Sync Indicator -->
+            <button id="homeSyncBadge" type="button" class="sync-badge" title="Cloud sync status">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path>
+              </svg>
+              <span id="homeSyncLabel">Local</span>
+            </button>
+
+            <!-- Month / Year Navigation -->
+            <div class="row-wrap" style="gap:5px;">
+              <button id="prevMonthBtn" type="button" class="nb-btn font-mono" style="padding:5px 9px;" title="Previous Month" aria-label="Previous Month">&lt;</button>
+              <button id="monthPickerBtn" type="button" class="nb-btn font-mono" style="padding:5px 10px; font-size:0.78rem;" title="Jump to Month and Year">
+                <span id="monthPickerLabel">Dec 2026</span> ▾
+              </button>
+              <button id="nextMonthBtn" type="button" class="nb-btn font-mono" style="padding:5px 9px;" title="Next Month" aria-label="Next Month">&gt;</button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Monthly Habit Grid -->
+      <section aria-label="Monthly Habit Grid">
+        <div class="nb-table-wrap">
+          <table class="nb-table" id="habitTable">
+            <thead id="habitTableHead"></thead>
+            <tbody id="habitTableBody"></tbody>
+          </table>
+        </div>
+
+        <!-- + Add Habit Button & Inline Form -->
+        <div style="margin-top:12px;">
+          <button id="showAddHabitBtn" type="button" class="nb-btn text-blue" style="font-family:var(--font-heading); font-size:1.3rem; font-weight:700; padding:5px 14px;">
+            + Add Habit
+          </button>
+
+          <div id="inlineAddHabitBox" class="nb-card hidden" style="margin-top:10px; max-width:420px; padding:12px;">
+            <label for="inlineHabitInput" class="text-muted" style="display:block; font-size:0.95rem; margin-bottom:4px;">
+              Enter habit name
+            </label>
+            <input id="inlineHabitInput" type="text" maxlength="60" placeholder="e.g., Read 20 pages" class="nb-input" />
+            <div class="row-wrap" style="margin-top:10px;">
+              <button id="inlineAddDoneBtn" type="button" class="nb-btn nb-btn-primary font-mono" style="font-size:0.76rem; padding:6px 14px;">DONE</button>
+              <button id="inlineAddCancelBtn" type="button" class="nb-btn font-mono text-muted" style="font-size:0.76rem; padding:6px 12px;">CANCEL</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Default Sleep Tracker -->
+      <section aria-label="Sleep Tracker" class="sleep-section">
+        <div class="row-between" style="margin-bottom:8px;">
+          <h2 class="section-title" style="margin-bottom:0;">SLEEP TRACKER (IN HOURS)</h2>
+          <span class="text-muted" style="font-size:0.9rem;">Tap any day column to log hours</span>
+        </div>
+        <div class="nb-table-wrap" style="padding:8px;">
+          <div id="sleepGraphContainer"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- =======================================================
+         VIEW 2: ANALYSIS — YEARLY OVERVIEW
+         ======================================================= -->
+    <section id="yearlyView" class="hidden" aria-label="Yearly Overview">
+      <header class="page-header">
+        <div class="header-row">
+          <div class="header-left">
+            <button data-open-drawer type="button" class="nb-btn nb-btn-icon" title="Open Menu" aria-label="Open Menu">
+              <svg width="20" height="16" viewBox="0 0 20 16" fill="none" aria-hidden="true">
+                <path d="M1.5 2.5 C6 2.1, 14 2.8, 18.5 2.3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+                <path d="M1.5 8.1 C7 7.8, 13.5 8.4, 18.5 7.9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+                <path d="M1.5 13.7 C6.5 13.4, 14 14.0, 18.5 13.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+              </svg>
+            </button>
+            <h1 id="yearlyHeading" class="page-title">MY YEAR IN HABITS – 2026</h1>
+          </div>
+
+          <div class="row-wrap" style="gap:6px;">
+            <button id="prevYearBtn" type="button" class="nb-btn font-mono" style="padding:5px 9px;" aria-label="Previous Year">&lt;</button>
+            <span id="yearlyYearLabel" class="font-mono" style="font-size:0.9rem; font-weight:600; padding:0 6px;">2026</span>
+            <button id="nextYearBtn" type="button" class="nb-btn font-mono" style="padding:5px 9px;" aria-label="Next Year">&gt;</button>
+            <button data-back-home type="button" class="nb-btn font-mono text-blue" style="font-size:0.78rem; margin-left:4px;">← Home</button>
+          </div>
+        </div>
+      </header>
+
+      <div class="stats-grid">
+        <div class="nb-card" style="padding:12px 14px;">
+          <div class="nb-label">Best Month</div>
+          <div id="bestMonthStat" class="font-hand text-green" style="font-size:1.65rem; font-weight:700;">—</div>
+        </div>
+        <div class="nb-card" style="padding:12px 14px;">
+          <div class="nb-label">Most Consistent Habit</div>
+          <div id="mostConsistentStat" class="font-hand text-blue" style="font-size:1.65rem; font-weight:700;">—</div>
+        </div>
+      </div>
+
+      <div style="margin-bottom:24px;">
+        <h2 class="section-title">Annual Consistency</h2>
+        <div class="nb-table-wrap">
+          <table class="nb-table" id="yearlyTable">
+            <thead id="yearlyTableHead"></thead>
+            <tbody id="yearlyTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div style="margin-bottom:24px;">
+        <h2 class="section-title">Yearly Progress (Jan – Dec)</h2>
+        <div class="nb-table-wrap" style="padding:8px;">
+          <div id="yearlyGraphContainer"></div>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="section-title">Habit Comparison</h2>
+        <div id="habitComparisonList" class="stack-sm"></div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         VIEW 3: THEME — DEDICATED FULL PAGE
+         ======================================================= -->
+    <section id="themeView" class="hidden" aria-label="Theme and Font Settings">
+      <header class="page-header">
+        <div class="header-row">
+          <div class="header-left">
+            <button data-open-drawer type="button" class="nb-btn nb-btn-icon" title="Open Menu" aria-label="Open Menu">
+              <svg width="20" height="16" viewBox="0 0 20 16" fill="none" aria-hidden="true">
+                <path d="M1.5 2.5 C6 2.1, 14 2.8, 18.5 2.3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+                <path d="M1.5 8.1 C7 7.8, 13.5 8.4, 18.5 7.9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+                <path d="M1.5 13.7 C6.5 13.4, 14 14.0, 18.5 13.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+              </svg>
+            </button>
+            <div>
+              <h1 class="page-title">THEME &amp; FONT</h1>
+              <p class="page-subtitle">Personalize your paper shade and handwriting</p>
+            </div>
+          </div>
+
+          <button data-back-home type="button" class="nb-btn font-mono text-blue" style="font-size:0.78rem;">← Back to Journal</button>
+        </div>
+      </header>
+
+      <div class="stack-lg" style="max-width:680px;">
+        <!-- Live Preview -->
+        <div class="nb-card">
+          <div class="nb-label">Live Notebook Preview</div>
+          <div class="font-hand" style="font-size:1.85rem; font-weight:700; line-height:1.15; margin-bottom:4px;">
+            Every little progress tells a story.
+          </div>
+          <p class="text-muted" style="font-size:1.05rem;">
+            Wake up before 5 AM • Drink water • 10K steps ✓
+          </p>
+        </div>
+
+        <!-- 4 Paper Color Themes -->
+        <div>
+          <h2 class="section-title">Paper Color Themes</h2>
+          <div class="theme-grid">
+            <button type="button" data-theme-choice="cream" class="nb-btn theme-choice-btn" style="flex-direction:column; align-items:flex-start; padding:10px;">
+              <span class="swatch" style="background:#F9F5EB;"></span>
+              <span style="font-size:0.98rem; font-weight:600;">Warm Cream</span>
+            </button>
+            <button type="button" data-theme-choice="white" class="nb-btn theme-choice-btn" style="flex-direction:column; align-items:flex-start; padding:10px;">
+              <span class="swatch" style="background:#FCFCFA;"></span>
+              <span style="font-size:0.98rem; font-weight:600;">Soft White</span>
+            </button>
+            <button type="button" data-theme-choice="gray" class="nb-btn theme-choice-btn" style="flex-direction:column; align-items:flex-start; padding:10px;">
+              <span class="swatch" style="background:#F1F2EE;"></span>
+              <span style="font-size:0.98rem; font-weight:600;">Pale Gray</span>
+            </button>
+            <button type="button" data-theme-choice="vintage" class="nb-btn theme-choice-btn" style="flex-direction:column; align-items:flex-start; padding:10px;">
+              <span class="swatch" style="background:#F4EBD9;"></span>
+              <span style="font-size:0.98rem; font-weight:600;">Vintage Gold</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 5 Journal Fonts -->
+        <div>
+          <h2 class="section-title">Journal Font</h2>
+          <div class="font-grid">
+            <button type="button" data-font-choice="classic" class="nb-btn font-choice-btn" style="flex-direction:column; align-items:flex-start; padding:12px;">
+              <span style="font-family:'Caveat', cursive; font-size:1.55rem; font-weight:700; line-height:1.1;">Handwritten Classic</span>
+              <span class="text-muted" style="font-family:'Patrick Hand', cursive; font-size:0.9rem;">Caveat &amp; Patrick Hand (Default)</span>
+            </button>
+            <button type="button" data-font-choice="typewriter" class="nb-btn font-choice-btn" style="flex-direction:column; align-items:flex-start; padding:12px;">
+              <span style="font-family:'IBM Plex Mono', monospace; font-size:1.05rem; font-weight:600; line-height:1.2;">Typewriter</span>
+              <span class="text-muted" style="font-family:'IBM Plex Mono', monospace; font-size:0.76rem;">IBM Plex Mono</span>
+            </button>
+            <button type="button" data-font-choice="script" class="nb-btn font-choice-btn" style="flex-direction:column; align-items:flex-start; padding:12px;">
+              <span style="font-family:'Caveat', cursive; font-size:1.55rem; font-weight:600; line-height:1.1;">Neat Script</span>
+              <span class="text-muted" style="font-family:'Caveat', cursive; font-size:1.05rem;">Full Caveat Script</span>
+            </button>
+            <button type="button" data-font-choice="serif" class="nb-btn font-choice-btn" style="flex-direction:column; align-items:flex-start; padding:12px;">
+              <span style="font-family:'Playfair Display', serif; font-size:1.2rem; font-weight:700; line-height:1.2;">Editorial Serif</span>
+              <span class="text-muted" style="font-family:'Playfair Display', serif; font-size:0.86rem;">Playfair Display</span>
+            </button>
+            <button type="button" data-font-choice="minimal" class="nb-btn font-choice-btn" style="flex-direction:column; align-items:flex-start; padding:12px;">
+              <span style="font-family:'Inter', sans-serif; font-size:1.1rem; font-weight:600; line-height:1.2;">Clean Minimal</span>
+              <span class="text-muted" style="font-family:'Inter', sans-serif; font-size:0.82rem;">Inter Sans-Serif</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         VIEW 4: MANAGE HABIT — DEDICATED FULL PAGE
+         ======================================================= -->
+    <section id="manageView" class="hidden" aria-label="Manage Habits">
+      <header class="page-header">
+        <div class="header-row">
+          <div class="header-left">
+            <button data-open-drawer type="button" class="nb-btn nb-btn-icon" title="Open Menu" aria-label="Open Menu">
+              <svg width="20" height="16" viewBox="0 0 20 16" fill="none" aria-hidden="true">
+                <path d="M1.5 2.5 C6 2.1, 14 2.8, 18.5 2.3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+                <path d="M1.5 8.1 C7 7.8, 13.5 8.4, 18.5 7.9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+                <path d="M1.5 13.7 C6.5 13.4, 14 14.0, 18.5 13.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+              </svg>
+            </button>
+            <div>
+              <h1 class="page-title">MANAGE HABITS</h1>
+              <p class="page-subtitle">Drag handle or use arrows to reorder</p>
+            </div>
+          </div>
+
+          <button data-back-home type="button" class="nb-btn font-mono text-blue" style="font-size:0.78rem;">← Back to Journal</button>
+        </div>
+      </header>
+
+      <div class="stack-lg" style="max-width:680px;">
+        <div class="nb-card">
+          <label for="manageNewHabitInput" class="section-title" style="display:block; font-size:1.35rem; margin-bottom:8px;">Add a New Habit</label>
+          <div style="display:flex; gap:8px;">
+            <input id="manageNewHabitInput" type="text" maxlength="60" placeholder="Enter habit name..." class="nb-input" style="flex:1;" />
+            <button id="manageAddHabitBtn" type="button" class="nb-btn nb-btn-primary font-mono" style="font-size:0.78rem; padding:8px 14px;">+ ADD</button>
+          </div>
+        </div>
+
+        <div>
+          <h2 class="section-title">Your Habits</h2>
+          <div id="manageHabitsList" class="stack-sm"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         VIEW 5: SETTINGS — DEDICATED FULL PAGE
+         ======================================================= -->
+    <section id="settingsView" class="hidden" aria-label="Settings">
+      <header class="page-header">
+        <div class="header-row">
+          <div class="header-left">
+            <button data-open-drawer type="button" class="nb-btn nb-btn-icon" title="Open Menu" aria-label="Open Menu">
+              <svg width="20" height="16" viewBox="0 0 20 16" fill="none" aria-hidden="true">
+                <path d="M1.5 2.5 C6 2.1, 14 2.8, 18.5 2.3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+                <path d="M1.5 8.1 C7 7.8, 13.5 8.4, 18.5 7.9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+                <path d="M1.5 13.7 C6.5 13.4, 14 14.0, 18.5 13.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+              </svg>
+            </button>
+            <div>
+              <h1 class="page-title">SETTINGS</h1>
+              <p class="page-subtitle">Journal owner, cloud sync, utilities &amp; legal</p>
+            </div>
+          </div>
+
+          <button data-back-home type="button" class="nb-btn font-mono text-blue" style="font-size:0.78rem;">← Back to Journal</button>
+        </div>
+      </header>
+
+      <div class="stack-md" style="max-width:680px;">
+        <!-- Journal Owner + Cloud Account -->
+        <div class="nb-card">
+          <h2 class="section-title" style="font-size:1.45rem;">Journal Owner</h2>
+          <div class="row-wrap">
+            <input id="settingsNameInput" type="text" maxlength="40" placeholder="Your name" class="nb-input" style="flex:1; min-width:180px;" />
+            <button id="saveSettingsNameBtn" type="button" class="nb-btn nb-btn-primary font-mono" style="font-size:0.78rem; padding:9px 14px;">SAVE NAME</button>
+          </div>
+
+          <div class="divider-top">
+            <div id="settingsAccountDisconnected">
+              <p style="margin-bottom:10px; font-size:1rem;">
+                Sign in to back up and sync your habits across devices.
+              </p>
+              <button id="openAccountPageBtn" type="button" class="nb-btn nb-btn-blue font-mono" style="font-size:0.78rem;">
+                Sign in / Sync →
+              </button>
+            </div>
+
+            <div id="settingsAccountConnected" class="hidden">
+              <div class="row-between">
+                <div>
+                  <div class="font-mono text-green" style="font-size:0.7rem; text-transform:uppercase; letter-spacing:0.05em;">● Cloud Sync Active</div>
+                  <div id="settingsConnectedEmail" style="font-size:1.05rem; font-weight:600;"></div>
+                </div>
+                <div class="row-wrap">
+                  <button type="button" data-sync-now class="nb-btn nb-btn-primary font-mono" style="font-size:0.76rem;">Sync Now</button>
+                  <button id="manageAccountPageBtn" type="button" class="nb-btn nb-btn-blue font-mono" style="font-size:0.76rem;">Manage Account →</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Notebook Utilities -->
+        <div class="nb-card">
+          <h2 class="section-title" style="font-size:1.45rem;">Notebook Utilities</h2>
+          <div class="row-wrap">
+            <button id="resetMonthBtn" type="button" class="nb-btn text-red font-mono" style="font-size:0.78rem; border-color:rgba(184,59,59,0.4);">
+              Reset Current Month Data
+            </button>
+            <button id="resetAllDataBtn" type="button" class="nb-btn nb-btn-danger font-mono" style="font-size:0.78rem;">
+              Reset All Data
+            </button>
+          </div>
+        </div>
+
+        <!-- Community & Support -->
+        <div class="nb-card">
+          <h2 class="section-title" style="font-size:1.45rem;">Community &amp; Support</h2>
+          <div class="row-wrap">
+            <button id="sendFeedbackBtn" type="button" class="nb-btn font-mono" style="font-size:0.78rem;">✎ Send Feedback</button>
+            <button id="shareAppBtn" type="button" class="nb-btn text-blue font-mono" style="font-size:0.78rem; border-color:rgba(35,78,112,0.4);">↗ Share</button>
+          </div>
+        </div>
+
+        <!-- Legal -->
+        <div class="nb-card">
+          <button id="toggleLegalBtn" type="button" class="row-between" style="width:100%; background:none; border:none; padding:0; cursor:pointer;" aria-expanded="false">
+            <span class="section-title" style="font-size:1.45rem; margin-bottom:0;">Legal</span>
+            <span id="legalChevron" class="font-mono text-muted" style="font-size:0.85rem;">▾</span>
+          </button>
+          <div id="legalLinksBox" class="hidden divider-top">
+            <div class="row-wrap">
+              <button id="openTermsBtn" type="button" class="nb-btn font-mono" style="font-size:0.78rem;">Terms of Use</button>
+              <button id="openPrivacyBtn" type="button" class="nb-btn font-mono" style="font-size:0.78rem;">Privacy Policy</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         SUB-PAGE: ACCOUNT & CLOUD SYNC
+         ======================================================= -->
+    <section id="accountView" class="hidden" aria-label="Account and Cloud Sync">
+      <header class="page-header">
+        <div class="header-row">
+          <div class="header-left">
+            <button data-open-drawer type="button" class="nb-btn nb-btn-icon" title="Open Menu" aria-label="Open Menu">
+              <svg width="20" height="16" viewBox="0 0 20 16" fill="none" aria-hidden="true">
+                <path d="M1.5 2.5 C6 2.1, 14 2.8, 18.5 2.3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+                <path d="M1.5 8.1 C7 7.8, 13.5 8.4, 18.5 7.9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+                <path d="M1.5 13.7 C6.5 13.4, 14 14.0, 18.5 13.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+              </svg>
+            </button>
+            <div>
+              <h1 class="page-title">ACCOUNT &amp; CLOUD SYNC</h1>
+              <p class="page-subtitle">Back up and sync your Habit Tracker progress</p>
+            </div>
+          </div>
+
+          <button id="backToSettingsBtn" type="button" class="nb-btn font-mono text-blue" style="font-size:0.78rem;">← Back to Settings</button>
+        </div>
+      </header>
+
+      <div class="stack-md" style="max-width:520px;">
+        <!-- Signed-In Box -->
+        <div id="accountSignedInBox" class="nb-card hidden">
+          <div class="font-mono text-green" style="font-size:0.72rem; text-transform:uppercase; letter-spacing:0.06em;">● Cloud Sync Active</div>
+          <div id="accountUserEmail" class="font-hand" style="font-size:1.75rem; font-weight:700; margin-top:4px;"></div>
+          <div id="accountSyncStatus" class="font-mono text-muted" style="font-size:0.78rem; margin-top:4px;">Synced</div>
+
+          <div class="divider-top row-wrap">
+            <button type="button" data-sync-now class="nb-btn nb-btn-primary font-mono" style="font-size:0.78rem;">Sync Now</button>
+            <button id="openSignOutModalBtn" type="button" class="nb-btn font-mono" style="font-size:0.78rem;">Sign Out</button>
+          </div>
+
+          <div class="divider-top">
+            <button id="deleteAccountBtn" type="button" class="nb-btn nb-btn-danger font-mono" style="font-size:0.76rem;">
+              Delete Account
+            </button>
+          </div>
+        </div>
+
+        <!-- Signed-Out Reusable Auth Mount -->
+        <div id="accountSignedOutBox" class="nb-card">
+          <p class="text-muted" style="margin-bottom:12px;">
+            Sign in to back up and sync your habits across devices.
+          </p>
+          <div id="accountAuthMount"></div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- =========================================================
+       CUSTOM MODALS (Z-INDEX 1100 — ZERO NATIVE ALERT/CONFIRM)
+       ========================================================= -->
+
+  <!-- 1. Month / Year Jump Picker Modal -->
+  <div id="monthPickerModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Select Month and Year">
+    <div class="modal-card">
+      <div class="row-between" style="border-bottom:1.5px solid var(--pencil-strong); padding-bottom:8px; margin-bottom:12px;">
+        <button id="pickerPrevYearBtn" type="button" class="nb-btn font-mono" style="padding:4px 10px;">&lt;</button>
+        <span id="pickerYearDisplay" class="font-hand" style="font-size:1.65rem; font-weight:700;">2026</span>
+        <button id="pickerNextYearBtn" type="button" class="nb-btn font-mono" style="padding:4px 10px;">&gt;</button>
+      </div>
+      <div id="pickerMonthsGrid" style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:12px;"></div>
+      <div style="display:flex; justify-content:flex-end;">
+        <button id="closePickerBtn" type="button" class="nb-btn font-mono text-muted" style="font-size:0.76rem;">CLOSE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Sleep Duration Entry Modal -->
+  <div id="sleepModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Log Sleep Hours">
+    <div class="modal-card">
+      <h3 id="sleepModalTitle" class="font-hand" style="font-size:1.6rem; font-weight:700; margin-bottom:4px;">Sleep Log</h3>
+      <p class="text-muted" style="font-size:0.9rem; margin-bottom:12px;">Enter hours slept (0 to 12, decimals allowed, e.g., 7.5)</p>
+      <input id="sleepHoursInput" type="number" step="0.5" min="0" max="12" placeholder="e.g., 7.5" class="nb-input font-mono" />
+      <p id="sleepErrorMsg" class="text-red hidden" style="font-size:0.88rem; margin-top:6px;" role="alert"></p>
+      <div class="row-between" style="margin-top:14px;">
+        <button id="clearSleepBtn" type="button" class="nb-btn text-red font-mono" style="font-size:0.76rem; border-color:rgba(184,59,59,0.4);">CLEAR</button>
+        <div class="row-wrap">
+          <button id="cancelSleepBtn" type="button" class="nb-btn font-mono text-muted" style="font-size:0.76rem;">CANCEL</button>
+          <button id="saveSleepBtn" type="button" class="nb-btn nb-btn-primary font-mono" style="font-size:0.76rem;">SAVE</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Generic Confirmation Modal -->
+  <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Confirm Action">
+    <div class="modal-card">
+      <h3 id="confirmTitle" class="font-hand" style="font-size:1.6rem; font-weight:700; margin-bottom:6px;">Confirm</h3>
+      <p id="confirmMessage" class="text-muted" style="margin-bottom:16px;"></p>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button id="confirmCancelBtn" type="button" class="nb-btn font-mono text-muted" style="font-size:0.76rem;">CANCEL</button>
+        <button id="confirmOkBtn" type="button" class="nb-btn nb-btn-danger font-mono" style="font-size:0.76rem;">CONFIRM</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Sync Conflict Modal -->
+  <div id="syncConflictModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Sync Conflict">
+    <div class="modal-card">
+      <h3 class="font-hand" style="font-size:1.65rem; font-weight:700; margin-bottom:6px;">Sync Conflict</h3>
+      <p class="text-muted" style="margin-bottom:14px;">
+        Both this device and your cloud account have habit progress. Choose which journal to keep:
+      </p>
+      <div id="conflictMetaText" class="font-mono text-muted" style="font-size:0.74rem; margin-bottom:14px; line-height:1.5;"></div>
+      <div class="stack-sm">
+        <button id="conflictUseCloudBtn" type="button" class="nb-btn nb-btn-blue font-mono" style="width:100%; font-size:0.8rem; padding:10px;">
+          Use cloud data
+        </button>
+        <button id="conflictKeepLocalBtn" type="button" class="nb-btn nb-btn-primary font-mono" style="width:100%; font-size:0.8rem; padding:10px;">
+          Keep this device's data
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Shared-Device Sign Out Modal -->
+  <div id="signOutModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Sign Out">
+    <div class="modal-card">
+      <h3 class="font-hand" style="font-size:1.65rem; font-weight:700; margin-bottom:6px;">Sign Out</h3>
+      <p class="text-muted" style="margin-bottom:14px;">
+        Are you on a shared device? Choose whether to clear your local journal copy after signing out.
+      </p>
+      <div class="stack-sm">
+        <button id="signOutAndClearBtn" type="button" class="nb-btn nb-btn-danger font-mono" style="width:100%; font-size:0.78rem; padding:9px;">
+          Sign out &amp; clear this device
+        </button>
+        <button id="signOutKeepLocalBtn" type="button" class="nb-btn font-mono" style="width:100%; font-size:0.78rem; padding:9px;">
+          Sign out &amp; keep local copy
+        </button>
+        <button id="signOutCancelBtn" type="button" class="nb-btn font-mono text-muted" style="width:100%; font-size:0.76rem; padding:8px;">
+          Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. Feedback Modal -->
+  <div id="feedbackModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Send Feedback">
+    <div class="modal-card">
+      <h3 class="font-hand" style="font-size:1.6rem; font-weight:700; margin-bottom:4px;">Send Feedback</h3>
+      <p class="text-muted" style="font-size:0.9rem; margin-bottom:10px;">Share a thought, bug report, or idea for Habit Tracker.</p>
+      <textarea id="feedbackTextarea" rows="4" maxlength="500" placeholder="Write your feedback here..." class="nb-textarea" style="resize:none;"></textarea>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+        <button id="cancelFeedbackBtn" type="button" class="nb-btn font-mono text-muted" style="font-size:0.76rem;">CANCEL</button>
+        <button id="submitFeedbackBtn" type="button" class="nb-btn nb-btn-primary font-mono" style="font-size:0.76rem;">SEND</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. Legal Document Modal -->
+  <div id="legalModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Legal Document">
+    <div class="modal-card" style="max-width:460px;">
+      <h3 id="legalModalTitle" class="font-hand" style="font-size:1.65rem; font-weight:700; border-bottom:1.5px solid var(--pencil-strong); padding-bottom:6px; margin-bottom:12px;">Legal</h3>
+      <div id="legalModalBody" class="stack-sm" style="max-height:55vh; overflow-y:auto; padding-right:4px; font-size:0.98rem;"></div>
+      <div style="display:flex; justify-content:flex-end; margin-top:14px;">
+        <button id="closeLegalModalBtn" type="button" class="nb-btn font-mono" style="font-size:0.76rem;">CLOSE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification (Z-INDEX 1200) -->
+  <div id="nbToast" class="nb-toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // =======================================================
+      // SUPABASE CONFIGURATION (PUBLIC ANON KEY ONLY)
+      // =======================================================
+      const SUPABASE_URL = 'https://htowtelzksuoiohgjzis.supabase.co';
+      const SUPABASE_ANON_KEY = 'sb_publishable_8MBIkJfuaYdEKqgCgYQb0w_k5qQu6_0'; // Public anon/publishable key ONLY. Never paste service_role here.
+
+      // =======================================================
+      // CONSTANTS
+      // =======================================================
+      const STORAGE_KEY = 'habit_tracker_journal_v5';
+      const LEGACY_KEYS = ['habit_tracker_journal_v4', 'one_percent_better_journal_v3', 'one_percent_better_journal_v2', 'one_percent_better_journal_v1'];
+      const VALID_THEMES = ['cream', 'white', 'gray', 'vintage'];
+      const VALID_FONTS = ['classic', 'typewriter', 'script', 'serif', 'minimal'];
+      const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+      const MONTH_NAMES = [
+        'JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE',
+        'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'
+      ];
+      const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const WEEKDAY_INITIALS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+
+      const DEFAULT_HABIT_NAMES = [
+        'Wake up before 5 AM',
+        'Pray daily',
+        'Eat healthy',
+        'Drink water',
+        '10K steps',
+        'Study more than 3 hours',
+        'Screen time less than 2 hours',
+        'No procrastination',
+        'No soft drinks'
+      ];
+
+      // =======================================================
+      // LOCAL DATE ENGINE (ZERO toISOString() FOR CALENDAR KEYS)
+      // =======================================================
+      function pad2(n) {
+        return String(n).padStart(2, '0');
+      }
+
+      function formatLocalDate(y, mZeroIndexed, d) {
+        return `${y}-${pad2(mZeroIndexed + 1)}-${pad2(d)}`;
+      }
+
+      function parseLocalDate(str) {
+        if (typeof str !== 'string') return null;
+        const parts = str.split('-').map(Number);
+        if (parts.length !== 3 || parts.some(Number.isNaN)) return null;
+        const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+        if (dt.getFullYear() !== parts[0] || dt.getMonth() !== parts[1] - 1 || dt.getDate() !== parts[2]) {
+          return null;
+        }
+        return dt;
+      }
+
+      function getTodayKey() {
+        const now = new Date();
+        return formatLocalDate(now.getFullYear(), now.getMonth(), now.getDate());
+      }
+
+      function shiftLocalDate(dateStr, deltaDays) {
+        const dt = parseLocalDate(dateStr);
+        if (!dt) return getTodayKey();
+        const shifted = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() + deltaDays);
+        return formatLocalDate(shifted.getFullYear(), shifted.getMonth(), shifted.getDate());
+      }
+
+      function getMonthKey(year, monthIdx) {
+        return `${year}-${pad2(monthIdx + 1)}`;
+      }
+
+      function getDaysInMonth(year, monthIdx) {
+        return new Date(year, monthIdx + 1, 0).getDate();
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function copyTextToClipboard(text) {
+        try {
+          const temp = document.createElement('textarea');
+          temp.value = text;
+          temp.setAttribute('readonly', '');
+          temp.style.position = 'fixed';
+          temp.style.opacity = '0';
+          document.body.appendChild(temp);
+          temp.select();
+          document.execCommand('copy');
+          document.body.removeChild(temp);
+          return true;
+        } catch (err) {
+          return false;
+        }
+      }
+
+      // =======================================================
+      // STORAGE & SCHEMA NORMALIZATION
+      // =======================================================
+      function createDefaultState() {
+        const now = new Date();
+        const firstOfMonth = formatLocalDate(now.getFullYear(), now.getMonth(), 1);
+        return {
+          onboarded: false,
+          userName: '',
+          theme: 'cream',
+          font: 'classic',
+          updatedAt: Date.now(),
+          habits: DEFAULT_HABIT_NAMES.map((name, idx) => ({
+            id: `default_h_${idx + 1}`,
+            name,
+            createdAt: firstOfMonth
+          })),
+          ticks: {},
+          sleep: {}
+        };
+      }
+
+      function normalizeState(raw) {
+        const fallback = createDefaultState();
+        if (!raw || typeof raw !== 'object') return fallback;
+
+        const now = new Date();
+        const defaultCreated = formatLocalDate(now.getFullYear(), now.getMonth(), 1);
+
+        const onboarded = Boolean(raw.onboarded ?? raw.hasCompletedOnboarding);
+        const userName = typeof raw.userName === 'string' ? raw.userName.trim().slice(0, 40) : '';
+        const theme = VALID_THEMES.includes(raw.theme) ? raw.theme : 'cream';
+        const font = VALID_FONTS.includes(raw.font) ? raw.font : 'classic';
+        const updatedAt = typeof raw.updatedAt === 'number' && Number.isFinite(raw.updatedAt) ? raw.updatedAt : Date.now();
+
+        let habits = [];
+        if (Array.isArray(raw.habits)) {
+          habits = raw.habits
+            .filter(h => h && typeof h === 'object' && typeof h.name === 'string' && h.name.trim())
+            .map((h, i) => ({
+              id: typeof h.id === 'string' && h.id.trim() ? h.id : `h_norm_${i}_${Date.now()}`,
+              name: h.name.trim().slice(0, 60),
+              createdAt: parseLocalDate(h.createdAt) ? h.createdAt : defaultCreated
+            }));
+        } else {
+          habits = fallback.habits;
+        }
+
+        const rawTicks = raw.ticks || raw.records;
+        const ticks = (rawTicks && typeof rawTicks === 'object' && !Array.isArray(rawTicks)) ? rawTicks : {};
+        const sleep = (raw.sleep && typeof raw.sleep === 'object' && !Array.isArray(raw.sleep)) ? raw.sleep : {};
+
+        return { onboarded, userName, theme, font, updatedAt, habits, ticks, sleep };
+      }
+
+      function hasMeaningfulProgress(s) {
+        if (!s || typeof s !== 'object') return false;
+        const hasTicks = s.ticks && Object.values(s.ticks).some(m =>
+          m && Object.values(m).some(h => h && Object.values(h).some(v => v === true))
+        );
+        const hasSleep = s.sleep && Object.values(s.sleep).some(m =>
+          m && Object.keys(m).length > 0
+        );
+        const hasCustomHabits = Array.isArray(s.habits) && (
+          s.habits.length !== DEFAULT_HABIT_NAMES.length ||
+          s.habits.some((h, i) => h.name !== DEFAULT_HABIT_NAMES[i])
+        );
+        const hasName = Boolean(s.userName && s.userName.trim());
+        return Boolean(hasTicks || hasSleep || hasCustomHabits || hasName);
+      }
+
+      function loadState() {
+        try {
+          let saved = localStorage.getItem(STORAGE_KEY);
+          if (!saved) {
+            for (const key of LEGACY_KEYS) {
+              const legacy = localStorage.getItem(key);
+              if (legacy) { saved = legacy; break; }
+            }
+          }
+          if (!saved) return createDefaultState();
+          return normalizeState(JSON.parse(saved));
+        } catch (err) {
+          return createDefaultState();
+        }
+      }
+
+      // =======================================================
+      // RUNTIME STATE
+      // =======================================================
+      let state = loadState();
+      const initNow = new Date();
+      let currentYear = initNow.getFullYear();
+      let currentMonth = initNow.getMonth();
+      let yearlyViewYear = initNow.getFullYear();
+      let pickerYear = initNow.getFullYear();
+      let activeView = 'monthly';
+      let editingHabitId = null;
+      let activeSleepDay = null;
+      let confirmCallback = null;
+      let toastTimer = null;
+      let lastKnownTodayKey = getTodayKey();
+
+      // Supabase & Sync Runtime State
+      let sbClient = null;
+      let sbAuthSub = null;
+      let currentUser = null;
+      let cloudSyncTimer = null;
+      let hasPendingSync = false;
+      let needsSync = false;
+      let syncState = 'local'; // 'local' | 'synced' | 'syncing' | 'offline'
+      let pendingCloudConflictData = null;
+
+      function isSupabaseConfigured() {
+        return Boolean(
+          SUPABASE_URL &&
+          SUPABASE_ANON_KEY &&
+          !SUPABASE_URL.includes('YOUR-PROJECT-REF') &&
+          !SUPABASE_ANON_KEY.includes('YOUR_PUBLIC_ANON_KEY')
+        );
+      }
+
+      function getRedirectUrl() {
+        if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+          return window.location.origin + window.location.pathname;
+        }
+        return undefined;
+      }
+
+      function saveState(options = {}) {
+        const { skipTimestamp = false, skipCloudSync = false } = options;
+        if (!skipTimestamp) {
+          state.updatedAt = Date.now();
+        }
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          showToast('Could not save to browser storage');
+        }
+        if (!skipCloudSync && currentUser && sbClient) {
+          scheduleCloudSync();
+        }
+      }
+
+      // =======================================================
+      // TOAST & SYNC INDICATOR
+      // =======================================================
+      function showToast(message) {
+        const el = document.getElementById('nbToast');
+        el.textContent = message;
+        el.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
+      function updateSyncUI(newStatus, detailText) {
+        syncState = newStatus;
+        const badge = document.getElementById('homeSyncBadge');
+        const label = document.getElementById('homeSyncLabel');
+        const accountStatus = document.getElementById('accountSyncStatus');
+
+        badge.classList.remove('is-synced', 'is-syncing', 'is-offline');
+
+        if (!currentUser) {
+          label.textContent = 'Local';
+          if (accountStatus) accountStatus.textContent = 'Not signed in';
+          return;
+        }
+
+        if (newStatus === 'syncing') {
+          badge.classList.add('is-syncing');
+          label.textContent = 'Syncing…';
+          if (accountStatus) accountStatus.textContent = detailText || 'Syncing…';
+        } else if (newStatus === 'offline') {
+          badge.classList.add('is-offline');
+          label.textContent = 'Offline';
+          if (accountStatus) accountStatus.textContent = detailText || 'Offline — will retry when back online';
+        } else {
+          badge.classList.add('is-synced');
+          label.textContent = 'Synced';
+          if (accountStatus) accountStatus.textContent = detailText || 'Synced';
+        }
+      }
+
+      function updateAccountUI() {
+        const disconnected = document.getElementById('settingsAccountDisconnected');
+        const connected = document.getElementById('settingsAccountConnected');
+        const emailLabel = document.getElementById('settingsConnectedEmail');
+        const signedInBox = document.getElementById('accountSignedInBox');
+        const signedOutBox = document.getElementById('accountSignedOutBox');
+        const accountEmailEl = document.getElementById('accountUserEmail');
+
+        if (currentUser) {
+          const email = currentUser.email || 'Connected Account';
+          disconnected.classList.add('hidden');
+          connected.classList.remove('hidden');
+          emailLabel.textContent = email;
+
+          signedInBox.classList.remove('hidden');
+          signedOutBox.classList.add('hidden');
+          accountEmailEl.textContent = email;
+          updateSyncUI(syncState === 'local' ? 'synced' : syncState);
+        } else {
+          disconnected.classList.remove('hidden');
+          connected.classList.add('hidden');
+          emailLabel.textContent = '';
+
+          signedInBox.classList.add('hidden');
+          signedOutBox.classList.remove('hidden');
+          accountEmailEl.textContent = '';
+          updateSyncUI('local');
+        }
+      }
+
+      // =======================================================
+      // FRIENDLY AUTH ERROR MAPPER
+      // =======================================================
+      function mapAuthError(err) {
+        const msg = String((err && err.message) || err || '').toLowerCase();
+        if (msg.includes('invalid login credentials')) {
+          return 'Incorrect email or password. Please try again.';
+        }
+        if (msg.includes('user already registered') || msg.includes('already been registered')) {
+          return 'This email is already registered. Try signing in.';
+        }
+        if (msg.includes('email not confirmed')) {
+          return 'Please check your inbox and confirm your email before signing in.';
+        }
+        if (msg.includes('rate limit') || msg.includes('too many requests') || msg.includes('429')) {
+          return 'Too many attempts. Please wait a minute and try again.';
+        }
+        if (msg.includes('failed to fetch') || msg.includes('network') || msg.includes('load failed')) {
+          return 'Could not reach the server. Check your internet connection and try again.';
+        }
+        return 'Something went wrong. Please try again.';
+      }
+
+      // =======================================================
+      // CLOUD SYNC ENGINE (CONFLICT MODAL, FLUSH, OFFLINE RETRY)
+      // =======================================================
+      async function pushStateToCloud(silent = true) {
+        if (!sbClient || !currentUser) return false;
+        hasPendingSync = false;
+        if (cloudSyncTimer) {
+          clearTimeout(cloudSyncTimer);
+          cloudSyncTimer = null;
+        }
+
+        updateSyncUI('syncing', 'Syncing…');
+        try {
+          const { error } = await sbClient
+            .from('user_journals')
+            .upsert({
+              user_id: currentUser.id,
+              journal_data: state
+            }, { onConflict: 'user_id' });
+
+          if (error) {
+            needsSync = true;
+            updateSyncUI('offline', 'Sync failed — will retry when online');
+            if (!silent) showToast('Could not sync right now. Will retry automatically.');
+            return false;
+          }
+
+          needsSync = false;
+          const now = new Date();
+          const timeStr = `${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+          updateSyncUI('synced', `Last synced at ${timeStr}`);
+          if (!silent) showToast('Progress synced to cloud');
+          return true;
+        } catch (err) {
+          needsSync = true;
+          updateSyncUI('offline', 'Offline — will retry when online');
+          if (!silent) showToast('Offline. Changes saved locally and will sync when online.');
+          return false;
+        }
+      }
+
+      function scheduleCloudSync() {
+        hasPendingSync = true;
+        if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
+        cloudSyncTimer = setTimeout(() => {
+          pushStateToCloud(true);
+        }, 1200);
+      }
+
+      function flushPendingSync() {
+        if ((hasPendingSync || needsSync) && sbClient && currentUser) {
+          pushStateToCloud(true);
+        }
+      }
+
+      function applyCloudState(cloudData) {
+        state = normalizeState(cloudData);
+        saveState({ skipTimestamp: true, skipCloudSync: true });
+        applyTheme(state.theme, true);
+        applyFont(state.font, true);
+        updateDrawerGreeting();
+        if (activeView === 'monthly') renderMonthlyView();
+        else if (activeView === 'yearly') renderYearlyView();
+        else if (activeView === 'manage') renderManageView();
+        updateSyncUI('synced', 'Cloud backup loaded');
+      }
+
+      async function pullStateFromCloud() {
+        if (!sbClient || !currentUser) return;
+        updateSyncUI('syncing', 'Checking cloud backup…');
+        try {
+          const { data, error } = await sbClient
+            .from('user_journals')
+            .select('journal_data, updated_at')
+            .eq('user_id', currentUser.id)
+            .maybeSingle();
+
+          if (error) {
+            updateSyncUI('offline', 'Could not reach cloud backup');
+            return;
+          }
+
+          const cloudHasData = data && data.journal_data && hasMeaningfulProgress(data.journal_data);
+          const localHasData = hasMeaningfulProgress(state);
+
+          if (cloudHasData && !localHasData) {
+            applyCloudState(data.journal_data);
+            return;
+          }
+
+          if (!cloudHasData) {
+            await pushStateToCloud(true);
+            return;
+          }
+
+          // Both local and cloud have meaningful progress — check if they differ
+          const cloudNormalized = normalizeState(data.journal_data);
+          const localSerialized = JSON.stringify({ h: state.habits, t: state.ticks, s: state.sleep, n: state.userName });
+          const cloudSerialized = JSON.stringify({ h: cloudNormalized.habits, t: cloudNormalized.ticks, s: cloudNormalized.sleep, n: cloudNormalized.userName });
+
+          if (localSerialized === cloudSerialized) {
+            updateSyncUI('synced', 'Up to date');
+            return;
+          }
+
+          // Open Sync Conflict Modal
+          pendingCloudConflictData = cloudNormalized;
+          const localDateStr = new Date(state.updatedAt).toLocaleString();
+          const cloudTime = data.updated_at ? new Date(data.updated_at).getTime() : cloudNormalized.updatedAt;
+          const cloudDateStr = new Date(cloudTime).toLocaleString();
+          document.getElementById('conflictMetaText').textContent =
+            `This device: ${localDateStr}\nCloud copy: ${cloudDateStr}`;
+          document.getElementById('syncConflictModal').classList.remove('hidden');
+        } catch (err) {
+          updateSyncUI('offline', 'Offline mode');
+        }
+      }
+
+      async function initSupabaseClient() {
+        if (sbAuthSub && typeof sbAuthSub.unsubscribe === 'function') {
+          try { sbAuthSub.unsubscribe(); } catch (err) { /* ignore */ }
+          sbAuthSub = null;
+        }
+        sbClient = null;
+        currentUser = null;
+
+        if (!isSupabaseConfigured() || !window.supabase || typeof window.supabase.createClient !== 'function') {
+          updateAccountUI();
+          return;
+        }
+
+        try {
+          sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+            auth: { persistSession: true, autoRefreshToken: true }
+          });
+
+          const { data: sessionData } = await sbClient.auth.getSession();
+          currentUser = sessionData && sessionData.session ? sessionData.session.user : null;
+          updateAccountUI();
+
+          const { data: listenerData } = sbClient.auth.onAuthStateChange((_event, session) => {
+            currentUser = session ? session.user : null;
+            updateAccountUI();
+          });
+          if (listenerData && listenerData.subscription) {
+            sbAuthSub = listenerData.subscription;
+          }
+
+          if (currentUser) {
+            await pullStateFromCloud();
+          }
+        } catch (err) {
+          sbClient = null;
+          currentUser = null;
+          updateAccountUI();
+        }
+      }
+
+      // =======================================================
+      // SINGLE REUSABLE AUTH COMPONENT
+      // =======================================================
+      function mountAuthBlock(mountId, { scope, onAuthSuccess }) {
+        const container = document.getElementById(mountId);
+        if (!container) return;
+
+        let mode = 'signin'; // 'signin' | 'signup'
+        let isSubmitting = false;
+
+        container.innerHTML = `
+          <div class="auth-tabs" role="tablist">
+            <button type="button" role="tab" data-tab="signin" class="nb-btn auth-tab choice-active" aria-selected="true">Sign in</button>
+            <button type="button" role="tab" data-tab="signup" class="nb-btn auth-tab" aria-selected="false">Create account</button>
+          </div>
+          <form class="stack-sm" novalidate>
+            <div>
+              <label for="${scope}-email" class="nb-label">Email</label>
+              <input id="${scope}-email" name="email" type="email" required autocomplete="email" autocapitalize="none" spellcheck="false" inputmode="email" placeholder="you@example.com" class="nb-input" />
+            </div>
+            <div>
+              <label for="${scope}-password" class="nb-label">Password</label>
+              <div class="password-wrap">
+                <input id="${scope}-password" name="password" type="password" required autocomplete="current-password" placeholder="Enter your password" class="nb-input" />
+                <button type="button" class="password-toggle" aria-label="Show password">Show</button>
+              </div>
+              <div class="row-between" style="margin-top:6px;">
+                <span data-pw-hint class="font-mono text-muted hidden" style="font-size:0.7rem;">At least 8 characters</span>
+                <button type="button" data-forgot-pw class="nb-btn-link" style="font-size:0.84rem; margin-left:auto;">Forgot password?</button>
+              </div>
+            </div>
+            <p data-auth-alert class="auth-alert hidden" role="alert" aria-live="polite"></p>
+            <button type="submit" data-auth-submit class="nb-btn nb-btn-primary" style="width:100%; padding:10px; font-family:var(--font-heading); font-size:1.45rem;">
+              Sign in
+            </button>
+          </form>
+        `;
+
+        const tabBtns = container.querySelectorAll('[data-tab]');
+        const form = container.querySelector('form');
+        const emailInput = container.querySelector(`#${scope}-email`);
+        const passwordInput = container.querySelector(`#${scope}-password`);
+        const pwToggle = container.querySelector('.password-toggle');
+        const pwHint = container.querySelector('[data-pw-hint]');
+        const forgotBtn = container.querySelector('[data-forgot-pw]');
+        const alertEl = container.querySelector('[data-auth-alert]');
+        const submitBtn = container.querySelector('[data-auth-submit]');
+
+        function clearAlert() {
+          alertEl.textContent = '';
+          alertEl.classList.add('hidden');
+          alertEl.classList.remove('is-error', 'is-success');
+        }
+
+        function showAlert(text, isError) {
+          alertEl.textContent = text;
+          alertEl.classList.remove('hidden', 'is-error', 'is-success');
+          alertEl.classList.add(isError ? 'is-error' : 'is-success');
+        }
+
+        function setLoading(loading) {
+          isSubmitting = loading;
+          emailInput.disabled = loading;
+          passwordInput.disabled = loading;
+          submitBtn.disabled = loading;
+          forgotBtn.disabled = loading;
+          if (loading) {
+            submitBtn.textContent = mode === 'signin' ? 'Signing in…' : 'Creating account…';
+          } else {
+            submitBtn.textContent = mode === 'signin' ? 'Sign in' : 'Create account';
+          }
+        }
+
+        function switchMode(newMode) {
+          mode = newMode;
+          clearAlert();
+          tabBtns.forEach(btn => {
+            const active = btn.getAttribute('data-tab') === mode;
+            btn.classList.toggle('choice-active', active);
+            btn.setAttribute('aria-selected', String(active));
+          });
+          passwordInput.setAttribute('autocomplete', mode === 'signin' ? 'current-password' : 'new-password');
+          passwordInput.placeholder = mode === 'signin' ? 'Enter your password' : 'At least 8 characters';
+          pwHint.classList.toggle('hidden', mode !== 'signup');
+          forgotBtn.classList.toggle('hidden', mode !== 'signin');
+          submitBtn.textContent = mode === 'signin' ? 'Sign in' : 'Create account';
+        }
+
+        tabBtns.forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (!isSubmitting) switchMode(btn.getAttribute('data-tab'));
+          });
+        });
+
+        pwToggle.addEventListener('click', () => {
+          const isHidden = passwordInput.type === 'password';
+          passwordInput.type = isHidden ? 'text' : 'password';
+          pwToggle.textContent = isHidden ? 'Hide' : 'Show';
+          pwToggle.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+        });
+
+        forgotBtn.addEventListener('click', async () => {
+          if (isSubmitting) return;
+          clearAlert();
+          const email = emailInput.value.trim();
+          if (!EMAIL_REGEX.test(email)) {
+            showAlert('Enter your email address above first so we can send a reset link.', true);
+            emailInput.focus();
+            return;
+          }
+          if (!sbClient) {
+            showAlert('Cloud sync is not configured for this build yet. You can continue using Habit Tracker offline on this device.', true);
+            return;
+          }
+          setLoading(true);
+          try {
+            const redirectTo = getRedirectUrl();
+            const opts = redirectTo ? { redirectTo } : undefined;
+            const { error } = await sbClient.auth.resetPasswordForEmail(email, opts);
+            if (error) {
+              showAlert(mapAuthError(error), true);
+            } else {
+              showAlert('Password reset link sent! Check your email inbox.', false);
+            }
+          } catch (err) {
+            showAlert(mapAuthError(err), true);
+          } finally {
+            setLoading(false);
+          }
+        });
+
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          if (isSubmitting) return;
+          clearAlert();
+
+          const email = emailInput.value.trim();
+          const password = passwordInput.value;
+
+          if (!EMAIL_REGEX.test(email)) {
+            showAlert('Please enter a valid email address.', true);
+            emailInput.focus();
+            return;
+          }
+
+          const minLen = mode === 'signup' ? 8 : 6;
+          if (!password || password.length < minLen) {
+            showAlert(mode === 'signup'
+              ? 'Password must be at least 8 characters.'
+              : 'Please enter your password.', true);
+            passwordInput.focus();
+            return;
+          }
+
+          if (!sbClient) {
+            showAlert('Cloud sync is not configured for this build yet. You can continue using Habit Tracker offline on this device.', true);
+            return;
+          }
+
+          setLoading(true);
+          try {
+            if (mode === 'signin') {
+              const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
+              if (error) {
+                showAlert(mapAuthError(error), true);
+                return;
+              }
+              currentUser = data && data.user ? data.user : null;
+              updateAccountUI();
+              await pullStateFromCloud();
+              showToast('Signed in');
+              if (typeof onAuthSuccess === 'function') onAuthSuccess();
+            } else {
+              const emailRedirectTo = getRedirectUrl();
+              const signUpPayload = emailRedirectTo
+                ? { email, password, options: { emailRedirectTo } }
+                : { email, password };
+
+              const { data, error } = await sbClient.auth.signUp(signUpPayload);
+              if (error) {
+                showAlert(mapAuthError(error), true);
+                return;
+              }
+
+              // Existing-email check: Supabase returns empty identities array without error
+              if (data && data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+                showAlert('This email is already registered. Try signing in.', true);
+                return;
+              }
+
+              if (data && data.session && data.user) {
+                currentUser = data.user;
+                updateAccountUI();
+                await pushStateToCloud(true);
+                showToast('Account created & synced');
+                if (typeof onAuthSuccess === 'function') onAuthSuccess();
+              } else {
+                showAlert('Account created! Check your email to confirm, then sign in.', false);
+              }
+            }
+          } catch (err) {
+            showAlert(mapAuthError(err), true);
+          } finally {
+            setLoading(false);
+          }
+        });
+      }
+
+      // =======================================================
+      // THEME, FONT & PROFILE HELPERS
+      // =======================================================
+      function applyTheme(themeName, skipSave = false) {
+        const valid = VALID_THEMES.includes(themeName) ? themeName : 'cream';
+        state.theme = valid;
+        document.body.setAttribute('data-theme', valid);
+        document.querySelectorAll('.theme-choice-btn').forEach(btn => {
+          btn.classList.toggle('choice-active', btn.getAttribute('data-theme-choice') === valid);
+        });
+        if (!skipSave) saveState();
+      }
+
+      function applyFont(fontName, skipSave = false) {
+        const valid = VALID_FONTS.includes(fontName) ? fontName : 'classic';
+        state.font = valid;
+        document.body.setAttribute('data-font', valid);
+        document.querySelectorAll('.font-choice-btn').forEach(btn => {
+          btn.classList.toggle('choice-active', btn.getAttribute('data-font-choice') === valid);
+        });
+        if (!skipSave) saveState();
+      }
+
+      function updateDrawerGreeting() {
+        const el = document.getElementById('drawerGreeting');
+        el.textContent = state.userName ? `${state.userName}'s Tracker` : 'Habit Tracker';
+      }
+
+      // =======================================================
+      // HANDWRITTEN SVG MARKS & STREAK ENGINE
+      // =======================================================
+      function getHandwrittenTickSvg() {
+        return `<svg width="20" height="20" style="display:block; margin:0 auto; pointer-events:none;" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path class="ink-draw" d="M4.5 13.2 C7.2 16.0, 8.8 18.0, 9.8 18.6 C12.4 13.4, 16.0 8.5, 20.2 4.8" stroke="var(--accent-green)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>`;
+      }
+
+      function getHandwrittenCrossSvg() {
+        return `<svg width="16" height="16" style="display:block; margin:0 auto; pointer-events:none;" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M5.5 6.0 C10.2 10.6, 14.5 14.8, 18.5 18.4" stroke="var(--accent-red)" stroke-width="2.0" stroke-linecap="round" opacity="0.82" />
+          <path d="M18.2 5.8 C13.8 10.2, 9.6 14.5, 5.8 18.6" stroke="var(--accent-red)" stroke-width="2.0" stroke-linecap="round" opacity="0.82" />
+        </svg>`;
+      }
+
+      function shouldShowRedCross(habit, year, monthIdx, day) {
+        const cellKey = formatLocalDate(year, monthIdx, day);
+        const todayKey = getTodayKey();
+        if (!(cellKey < todayKey)) return false;
+        if (habit && habit.createdAt && cellKey < habit.createdAt) return false;
+        return true;
+      }
+
+      function hasAnyTickOnDateKey(dateKey) {
+        const dt = parseLocalDate(dateKey);
+        if (!dt) return false;
+        const mKey = getMonthKey(dt.getFullYear(), dt.getMonth());
+        const d = dt.getDate();
+        const mTicks = state.ticks[mKey];
+        if (!mTicks || typeof mTicks !== 'object') return false;
+
+        for (const hId of Object.keys(mTicks)) {
+          if (mTicks[hId] && mTicks[hId][d] === true) return true;
+        }
+        return false;
+      }
+
+      function calculateStreak() {
+        const todayKey = getTodayKey();
+        const yesterdayKey = shiftLocalDate(todayKey, -1);
+
+        let status = 'zero';
+        let cursorKey = null;
+
+        if (hasAnyTickOnDateKey(todayKey)) {
+          status = 'active';
+          cursorKey = todayKey;
+        } else if (hasAnyTickOnDateKey(yesterdayKey)) {
+          status = 'pending';
+          cursorKey = yesterdayKey;
+        } else {
+          return { count: 0, status: 'zero' };
+        }
+
+        let count = 0;
+        while (count < 3650 && hasAnyTickOnDateKey(cursorKey)) {
+          count++;
+          cursorKey = shiftLocalDate(cursorKey, -1);
+        }
+        return { count, status };
+      }
+
+      function renderStreakCounter() {
+        const { count, status } = calculateStreak();
+        const badge = document.getElementById('streakBadge');
+        const countEl = document.getElementById('streakCountText');
+        const hintEl = document.getElementById('streakHintText');
+        const outer = document.getElementById('streakFlameOuter');
+        const inner = document.getElementById('streakFlameInner');
+
+        badge.classList.remove('is-active', 'is-pending');
+
+        if (status === 'active') {
+          badge.classList.add('is-active');
+          countEl.textContent = count === 1 ? '1 Day' : `${count} Days`;
+          countEl.style.color = 'var(--accent-red)';
+          hintEl.classList.add('hidden');
+          outer.setAttribute('stroke', '#B83B3B');
+          outer.setAttribute('fill', 'rgba(184, 59, 59, 0.16)');
+          inner.setAttribute('stroke', '#D97724');
+          inner.setAttribute('fill', 'rgba(217, 119, 36, 0.25)');
+        } else if (status === 'pending') {
+          badge.classList.add('is-pending');
+          countEl.textContent = count === 1 ? '1 Day' : `${count} Days`;
+          countEl.style.color = 'var(--accent-amber)';
+          hintEl.classList.remove('hidden');
+          outer.setAttribute('stroke', '#9A6324');
+          outer.setAttribute('fill', 'rgba(180, 115, 35, 0.10)');
+          inner.setAttribute('stroke', '#9A6324');
+          inner.setAttribute('fill', 'none');
+        } else {
+          countEl.textContent = '0 Days';
+          countEl.style.color = 'var(--ink-muted)';
+          hintEl.classList.add('hidden');
+          outer.setAttribute('stroke', '#6A645E');
+          outer.setAttribute('fill', 'none');
+          inner.setAttribute('stroke', '#6A645E');
+          inner.setAttribute('fill', 'none');
+        }
+      }
+
+      // =======================================================
+      // VIEW 1: MONTHLY HABIT TRACKER
+      // =======================================================
+      function renderMonthlyView() {
+        const daysCount = getDaysInMonth(currentYear, currentMonth);
+        const mKey = getMonthKey(currentYear, currentMonth);
+        const monthTicks = state.ticks[mKey] || {};
+        const todayKey = getTodayKey();
+
+        document.getElementById('monthHeading').textContent = `${MONTH_NAMES[currentMonth]} ${currentYear}`;
+        document.getElementById('monthPickerLabel').textContent = `${MONTH_SHORT[currentMonth]} ${currentYear}`;
+
+        let headRow1 = `<tr><th class="sticky-corner font-hand" style="font-size:1.3rem; font-weight:700;" rowspan="2">Habits</th>`;
+        let headRow2 = `<tr>`;
+
+        for (let d = 1; d <= daysCount; d++) {
+          const weekdayIdx = new Date(currentYear, currentMonth, d).getDay();
+          const isToday = formatLocalDate(currentYear, currentMonth, d) === todayKey;
+          const todayStyle = isToday ? 'color:var(--accent-red); font-weight:700;' : '';
+          headRow1 += `<th class="font-mono ${isToday ? 'today-col' : ''}" style="font-size:0.75rem; padding:4px 2px; ${todayStyle}">${d}</th>`;
+          headRow2 += `<th class="font-mono text-muted ${isToday ? 'today-col' : ''}" style="font-size:0.62rem; padding:2px; ${isToday ? 'color:var(--accent-red);' : ''}">${WEEKDAY_INITIALS[weekdayIdx]}</th>`;
+        }
+        headRow1 += `</tr>`;
+        headRow2 += `</tr>`;
+        document.getElementById('habitTableHead').innerHTML = headRow1 + headRow2;
+
+        const tbody = document.getElementById('habitTableBody');
+        if (state.habits.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="${daysCount + 1}" class="text-muted" style="padding:20px 14px; text-align:left; font-size:1.05rem;">No habits yet. Click "+ Add Habit" below to start tracking.</td></tr>`;
+        } else {
+          tbody.innerHTML = state.habits.map(habit => {
+            const hTicks = monthTicks[habit.id] || {};
+            let rowHtml = `<tr><td class="sticky-col truncate" style="font-size:1.02rem;" title="${escapeHtml(habit.name)}">${escapeHtml(habit.name)}</td>`;
+            for (let d = 1; d <= daysCount; d++) {
+              const isChecked = hTicks[d] === true;
+              const isToday = formatLocalDate(currentYear, currentMonth, d) === todayKey;
+              let mark = '';
+              if (isChecked) {
+                mark = getHandwrittenTickSvg();
+              } else if (shouldShowRedCross(habit, currentYear, currentMonth, d)) {
+                mark = getHandwrittenCrossSvg();
+              }
+              rowHtml += `<td class="day-cell ${isToday ? 'today-col' : ''}" data-habit-id="${escapeHtml(habit.id)}" data-day="${d}" role="button" tabindex="0" aria-label="${escapeHtml(habit.name)} day ${d}">${mark}</td>`;
+            }
+            rowHtml += `</tr>`;
+            return rowHtml;
+          }).join('');
+        }
+
+        renderSleepGraph();
+        renderStreakCounter();
+      }
+
+      function toggleHabitCell(habitId, day, cellEl) {
+        const mKey = getMonthKey(currentYear, currentMonth);
+        if (!state.ticks[mKey]) state.ticks[mKey] = {};
+        if (!state.ticks[mKey][habitId]) state.ticks[mKey][habitId] = {};
+
+        const isNowChecked = state.ticks[mKey][habitId][day] !== true;
+        if (isNowChecked) {
+          state.ticks[mKey][habitId][day] = true;
+          cellEl.innerHTML = getHandwrittenTickSvg();
+        } else {
+          delete state.ticks[mKey][habitId][day];
+          const habit = state.habits.find(h => h.id === habitId);
+          cellEl.innerHTML = shouldShowRedCross(habit, currentYear, currentMonth, day)
+            ? getHandwrittenCrossSvg()
+            : '';
+        }
+        saveState();
+        renderStreakCounter();
+      }
+
+      // =======================================================
+      // SLEEP TRACKER SVG GRAPH (0–12H, NaN-PROOF)
+      // =======================================================
+      function renderSleepGraph() {
+        const container = document.getElementById('sleepGraphContainer');
+        const daysCount = getDaysInMonth(currentYear, currentMonth);
+        const mKey = getMonthKey(currentYear, currentMonth);
+        const sleepData = state.sleep[mKey] || {};
+
+        const colWidth = 30;
+        const padLeft = 36;
+        const padRight = 16;
+        const padTop = 18;
+        const padBottom = 26;
+        const plotHeight = 144;
+        const svgWidth = padLeft + daysCount * colWidth + padRight;
+        const svgHeight = padTop + plotHeight + padBottom;
+
+        const yForHours = (h) => padTop + plotHeight - (Math.max(0, Math.min(12, h)) / 12) * plotHeight;
+        const xForDay = (d) => padLeft + (d - 0.5) * colWidth;
+
+        let svg = `<svg width="${svgWidth}" height="${svgHeight}" viewBox="0 0 ${svgWidth} ${svgHeight}" style="display:block;" role="img" aria-label="Monthly Sleep Tracker Graph">`;
+
+        for (let h = 0; h <= 12; h += 2) {
+          const y = yForHours(h);
+          svg += `<line x1="${padLeft}" y1="${y}" x2="${svgWidth - padRight}" y2="${y}" stroke="var(--pencil-border)" stroke-width="${h === 0 ? '1.3' : '0.8'}" stroke-dasharray="${h === 0 ? '' : '3 3'}" />`;
+          svg += `<text x="${padLeft - 6}" y="${y + 4}" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--ink-muted)">${h}h</text>`;
+        }
+
+        svg += `<line x1="${padLeft}" y1="${padTop}" x2="${padLeft}" y2="${padTop + plotHeight}" stroke="var(--pencil-strong)" stroke-width="1.2" />`;
+
+        const points = [];
+        for (let d = 1; d <= daysCount; d++) {
+          const rawVal = sleepData[d];
+          const val = Number(rawVal);
+          if (rawVal !== undefined && rawVal !== null && rawVal !== '' && Number.isFinite(val) && val >= 0 && val <= 12) {
+            points.push({ d, val, x: xForDay(d), y: yForHours(val) });
+          }
+        }
+
+        if (points.length >= 2) {
+          const pathD = points.map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+          svg += `<path d="${pathD}" fill="none" stroke="var(--accent-blue)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />`;
+        }
+
+        for (const p of points) {
+          svg += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.6" fill="var(--paper-bg)" stroke="var(--accent-blue)" stroke-width="2" />`;
+          svg += `<text x="${p.x.toFixed(1)}" y="${(p.y - 7).toFixed(1)}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--accent-blue)">${p.val}</text>`;
+        }
+
+        for (let d = 1; d <= daysCount; d++) {
+          const x = xForDay(d);
+          const colX = padLeft + (d - 1) * colWidth;
+          svg += `<text x="${x.toFixed(1)}" y="${padTop + plotHeight + 16}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--ink-muted)">${d}</text>`;
+          svg += `<rect class="sleep-hit-col" data-sleep-day="${d}" x="${colX.toFixed(1)}" y="${padTop}" width="${colWidth}" height="${plotHeight + padBottom}" />`;
+        }
+
+        svg += `</svg>`;
+        container.innerHTML = svg;
+      }
+
+      function openSleepModal(day) {
+        activeSleepDay = day;
+        const mKey = getMonthKey(currentYear, currentMonth);
+        const existing = state.sleep[mKey] ? state.sleep[mKey][day] : '';
+        document.getElementById('sleepModalTitle').textContent = `Sleep — ${MONTH_SHORT[currentMonth]} ${day}, ${currentYear}`;
+        const input = document.getElementById('sleepHoursInput');
+        input.value = existing !== undefined && existing !== null ? existing : '';
+        document.getElementById('sleepErrorMsg').classList.add('hidden');
+        document.getElementById('sleepModal').classList.remove('hidden');
+        setTimeout(() => input.focus(), 40);
+      }
+
+      // =======================================================
+      // VIEW 2: ANALYSIS — YEARLY OVERVIEW
+      // =======================================================
+      function computeHabitMonthStats(habit, year, monthIdx) {
+        const todayKey = getTodayKey();
+        const daysCount = getDaysInMonth(year, monthIdx);
+        const mKey = getMonthKey(year, monthIdx);
+        const hTicks = (state.ticks[mKey] && state.ticks[mKey][habit.id]) ? state.ticks[mKey][habit.id] : {};
+
+        let applicable = 0;
+        let completed = 0;
+
+        for (let d = 1; d <= daysCount; d++) {
+          const cellKey = formatLocalDate(year, monthIdx, d);
+          if (cellKey > todayKey) continue;
+          if (habit.createdAt && cellKey < habit.createdAt) continue;
+          applicable++;
+          if (hTicks[d] === true) completed++;
+        }
+
+        return { applicable, completed };
+      }
+
+      function renderYearlyView() {
+        document.getElementById('yearlyHeading').textContent = `MY YEAR IN HABITS – ${yearlyViewYear}`;
+        document.getElementById('yearlyYearLabel').textContent = String(yearlyViewYear);
+
+        let headHtml = `<tr><th class="sticky-corner font-hand" style="font-size:1.3rem; font-weight:700;">Habit</th>`;
+        for (let m = 0; m < 12; m++) {
+          headHtml += `<th class="font-mono" style="font-size:0.74rem; padding:7px 8px;">${MONTH_SHORT[m]}</th>`;
+        }
+        headHtml += `</tr>`;
+        document.getElementById('yearlyTableHead').innerHTML = headHtml;
+
+        const monthlyTotals = Array.from({ length: 12 }, () => ({ applicable: 0, completed: 0 }));
+        const habitAnnualStats = [];
+
+        let bodyHtml = '';
+        for (const habit of state.habits) {
+          let rowHtml = `<tr><td class="sticky-col truncate" title="${escapeHtml(habit.name)}">${escapeHtml(habit.name)}</td>`;
+          let hTotalApp = 0;
+          let hTotalComp = 0;
+
+          for (let m = 0; m < 12; m++) {
+            const { applicable, completed } = computeHabitMonthStats(habit, yearlyViewYear, m);
+            monthlyTotals[m].applicable += applicable;
+            monthlyTotals[m].completed += completed;
+            hTotalApp += applicable;
+            hTotalComp += completed;
+
+            if (applicable === 0) {
+              rowHtml += `<td class="font-mono text-muted" style="font-size:0.74rem; padding:6px 8px;">—</td>`;
+            } else {
+              const pct = Math.round((completed / applicable) * 100);
+              const colorStyle = pct >= 75 ? 'color:var(--accent-green); font-weight:600;' : (pct < 40 ? 'color:var(--accent-red);' : '');
+              rowHtml += `<td class="font-mono" style="font-size:0.74rem; padding:6px 8px; ${colorStyle}">${pct}%</td>`;
+            }
+          }
+          rowHtml += `</tr>`;
+          bodyHtml += rowHtml;
+
+          habitAnnualStats.push({
+            name: habit.name,
+            pct: hTotalApp > 0 ? Math.round((hTotalComp / hTotalApp) * 100) : null
+          });
+        }
+
+        const monthlyScores = [];
+        let scoreRow = `<tr style="background:rgba(44,42,41,0.03); font-weight:600;"><td class="sticky-col font-hand" style="font-size:1.15rem; font-weight:700;">Overall Score</td>`;
+        for (let m = 0; m < 12; m++) {
+          const { applicable, completed } = monthlyTotals[m];
+          if (applicable === 0) {
+            monthlyScores.push(null);
+            scoreRow += `<td class="font-mono text-muted" style="font-size:0.74rem; padding:7px 8px;">—</td>`;
+          } else {
+            const pct = Math.round((completed / applicable) * 100);
+            monthlyScores.push(pct);
+            scoreRow += `<td class="font-mono text-blue" style="font-size:0.74rem; padding:7px 8px;">${pct}%</td>`;
+          }
+        }
+        scoreRow += `</tr>`;
+        document.getElementById('yearlyTableBody').innerHTML = bodyHtml + scoreRow;
+
+        let bestMonthIdx = -1;
+        let bestMonthPct = -1;
+        monthlyScores.forEach((pct, idx) => {
+          if (pct !== null && pct > bestMonthPct) {
+            bestMonthPct = pct;
+            bestMonthIdx = idx;
+          }
+        });
+        document.getElementById('bestMonthStat').textContent = bestMonthIdx >= 0
+          ? `${MONTH_NAMES[bestMonthIdx]} (${bestMonthPct}%)`
+          : '—';
+
+        const validHabits = habitAnnualStats.filter(h => h.pct !== null);
+        if (validHabits.length > 0) {
+          validHabits.sort((a, b) => b.pct - a.pct);
+          document.getElementById('mostConsistentStat').textContent = `${validHabits[0].name} (${validHabits[0].pct}%)`;
+        } else {
+          document.getElementById('mostConsistentStat').textContent = '—';
+        }
+
+        renderYearlyGraph(monthlyScores);
+
+        const compList = document.getElementById('habitComparisonList');
+        if (habitAnnualStats.length === 0) {
+          compList.innerHTML = `<p class="text-muted">No habits to compare yet.</p>`;
+        } else {
+          compList.innerHTML = habitAnnualStats.map(h => {
+            const displayPct = h.pct !== null ? `${h.pct}%` : '—';
+            const barWidth = h.pct !== null ? h.pct : 0;
+            return `
+              <div class="nb-card" style="padding:10px 12px;">
+                <div class="row-between" style="margin-bottom:5px;">
+                  <span class="truncate">${escapeHtml(h.name)}</span>
+                  <span class="font-mono text-blue" style="font-size:0.76rem; font-weight:600;">${displayPct}</span>
+                </div>
+                <div class="bar-track"><div class="bar-fill" style="width:${barWidth}%;"></div></div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      function renderYearlyGraph(monthlyScores) {
+        const container = document.getElementById('yearlyGraphContainer');
+        const colW = 46;
+        const padLeft = 38;
+        const padRight = 18;
+        const padTop = 18;
+        const padBottom = 26;
+        const plotH = 130;
+        const svgW = padLeft + 12 * colW + padRight;
+        const svgH = padTop + plotH + padBottom;
+
+        const yForPct = (p) => padTop + plotH - (Math.max(0, Math.min(100, p)) / 100) * plotH;
+        const xForMonth = (m) => padLeft + (m + 0.5) * colW;
+
+        let svg = `<svg width="${svgW}" height="${svgH}" viewBox="0 0 ${svgW} ${svgH}" style="display:block;" role="img" aria-label="Yearly Consistency Progress Graph">`;
+
+        for (let p = 0; p <= 100; p += 25) {
+          const y = yForPct(p);
+          svg += `<line x1="${padLeft}" y1="${y}" x2="${svgW - padRight}" y2="${y}" stroke="var(--pencil-border)" stroke-width="${p === 0 ? '1.2' : '0.8'}" stroke-dasharray="${p === 0 ? '' : '3 3'}" />`;
+          svg += `<text x="${padLeft - 6}" y="${y + 4}" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--ink-muted)">${p}%</text>`;
+        }
+
+        svg += `<line x1="${padLeft}" y1="${padTop}" x2="${padLeft}" y2="${padTop + plotH}" stroke="var(--pencil-strong)" stroke-width="1.2" />`;
+
+        const pts = [];
+        for (let m = 0; m < 12; m++) {
+          const x = xForMonth(m);
+          svg += `<text x="${x.toFixed(1)}" y="${padTop + plotH + 16}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--ink-muted)">${MONTH_SHORT[m]}</text>`;
+          if (monthlyScores[m] !== null && Number.isFinite(monthlyScores[m])) {
+            pts.push({ x, y: yForPct(monthlyScores[m]), pct: monthlyScores[m] });
+          }
+        }
+
+        if (pts.length >= 2) {
+          const dStr = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+          svg += `<path d="${dStr}" fill="none" stroke="var(--accent-green)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />`;
+        }
+
+        for (const p of pts) {
+          svg += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3.8" fill="var(--paper-bg)" stroke="var(--accent-green)" stroke-width="2" />`;
+          svg += `<text x="${p.x.toFixed(1)}" y="${(p.y - 7).toFixed(1)}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--accent-green)">${p.pct}%</text>`;
+        }
+
+        svg += `</svg>`;
+        container.innerHTML = svg;
+      }
+
+      // =======================================================
+      // VIEW 4: MANAGE HABITS & POINTER EVENTS DRAG-AND-DROP
+      // =======================================================
+      function renderManageView() {
+        const list = document.getElementById('manageHabitsList');
+        if (state.habits.length === 0) {
+          list.innerHTML = `<p class="text-muted">No habits in your list yet. Add one above!</p>`;
+          return;
+        }
+
+        list.innerHTML = state.habits.map((h, idx) => {
+          const isEditing = editingHabitId === h.id;
+          return `
+            <div class="manage-habit-row" data-habit-id="${escapeHtml(h.id)}">
+              <div class="drag-handle" title="Drag to reorder" aria-label="Drag to reorder ${escapeHtml(h.name)}">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                  <circle cx="5" cy="3.5" r="1.25" /><circle cx="11" cy="3.5" r="1.25" />
+                  <circle cx="5" cy="8" r="1.25" /><circle cx="11" cy="8" r="1.25" />
+                  <circle cx="5" cy="12.5" r="1.25" /><circle cx="11" cy="12.5" r="1.25" />
+                </svg>
+              </div>
+              <span class="font-mono text-muted" style="font-size:0.76rem; width:20px; flex-shrink:0;">${idx + 1}.</span>
+              ${isEditing ? `
+                <input type="text" value="${escapeHtml(h.name)}" data-edit-input-id="${escapeHtml(h.id)}" maxlength="60" class="nb-input" style="flex:1; min-width:0; padding:5px 8px;" />
+                <button type="button" data-save-edit-id="${escapeHtml(h.id)}" class="nb-btn nb-btn-primary font-mono" style="font-size:0.74rem; padding:5px 9px;">Save</button>
+                <button type="button" data-cancel-edit-id="${escapeHtml(h.id)}" class="nb-btn font-mono text-muted" style="font-size:0.74rem; padding:5px 8px;">Cancel</button>
+              ` : `
+                <span class="truncate" style="flex:1; min-width:0; font-size:1.05rem;">${escapeHtml(h.name)}</span>
+                <div style="display:flex; align-items:center; gap:4px; flex-shrink:0;">
+                  <button type="button" data-move-up-id="${escapeHtml(h.id)}" class="nb-btn font-mono" style="padding:4px 7px; font-size:0.74rem; ${idx === 0 ? 'opacity:0.35; pointer-events:none;' : ''}" title="Move Up" aria-label="Move up">↑</button>
+                  <button type="button" data-move-down-id="${escapeHtml(h.id)}" class="nb-btn font-mono" style="padding:4px 7px; font-size:0.74rem; ${idx === state.habits.length - 1 ? 'opacity:0.35; pointer-events:none;' : ''}" title="Move Down" aria-label="Move down">↓</button>
+                  <button type="button" data-start-edit-id="${escapeHtml(h.id)}" class="nb-btn font-mono text-blue" style="padding:4px 8px; font-size:0.74rem;">Edit</button>
+                  <button type="button" data-delete-habit-id="${escapeHtml(h.id)}" class="nb-btn font-mono text-red" style="padding:4px 8px; font-size:0.74rem; border-color:rgba(184,59,59,0.4);">Delete</button>
+                </div>
+              `}
+            </div>
+          `;
+        }).join('');
+
+        if (editingHabitId) {
+          const inp = list.querySelector(`[data-edit-input-id="${CSS.escape(editingHabitId)}"]`);
+          if (inp) {
+            inp.focus();
+            inp.setSelectionRange(inp.value.length, inp.value.length);
+          }
+        }
+      }
+
+      function initManageDragAndDrop() {
+        const listEl = document.getElementById('manageHabitsList');
+        let dragRow = null;
+        let activePointerId = null;
+
+        function onPointerMove(e) {
+          if (!dragRow || e.pointerId !== activePointerId) return;
+          e.preventDefault();
+
+          const rows = Array.from(listEl.querySelectorAll('.manage-habit-row'));
+          const pointerY = e.clientY;
+
+          for (const other of rows) {
+            if (other === dragRow) continue;
+            const rect = other.getBoundingClientRect();
+            const midY = rect.top + rect.height / 2;
+            const isOtherBefore = Boolean(dragRow.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_PRECEDING);
+            const isOtherAfter = Boolean(dragRow.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING);
+
+            if (pointerY < midY && isOtherBefore) {
+              listEl.insertBefore(dragRow, other);
+              break;
+            } else if (pointerY > midY && isOtherAfter) {
+              listEl.insertBefore(dragRow, other.nextSibling);
+              break;
+            }
+          }
+        }
+
+        function onPointerEnd(e) {
+          if (!dragRow || (e && e.pointerId !== activePointerId)) return;
+          window.removeEventListener('pointermove', onPointerMove);
+          window.removeEventListener('pointerup', onPointerEnd);
+          window.removeEventListener('pointercancel', onPointerEnd);
+
+          dragRow.classList.remove('is-dragging');
+          dragRow = null;
+          activePointerId = null;
+
+          const orderedIds = Array.from(listEl.querySelectorAll('.manage-habit-row'))
+            .map(el => el.getAttribute('data-habit-id'));
+          const map = new Map(state.habits.map(h => [h.id, h]));
+          const reordered = orderedIds.map(id => map.get(id)).filter(Boolean);
+
+          if (reordered.length === state.habits.length) {
+            state.habits = reordered;
+            saveState();
+            renderManageView();
+          }
+        }
+
+        listEl.addEventListener('pointerdown', (e) => {
+          const handle = e.target.closest('.drag-handle');
+          if (!handle) return;
+          const row = handle.closest('.manage-habit-row');
+          if (!row) return;
+
+          e.preventDefault();
+          dragRow = row;
+          activePointerId = e.pointerId;
+          dragRow.classList.add('is-dragging');
+
+          window.addEventListener('pointermove', onPointerMove, { passive: false });
+          window.addEventListener('pointerup', onPointerEnd);
+          window.addEventListener('pointercancel', onPointerEnd);
+        });
+      }
+
+      // =======================================================
+      // NAVIGATION, DRAWER, MODALS & ONBOARDING
+      // =======================================================
+      function openDrawer() {
+        document.getElementById('drawerBackdrop').classList.add('open');
+        document.getElementById('navDrawer').classList.add('open');
+      }
+
+      function closeDrawer() {
+        document.getElementById('drawerBackdrop').classList.remove('open');
+        document.getElementById('navDrawer').classList.remove('open');
+      }
+
+      function hideAllViews() {
+        ['monthlyView', 'yearlyView', 'themeView', 'manageView', 'settingsView', 'accountView'].forEach(id => {
+          document.getElementById(id).classList.add('hidden');
+        });
+      }
+
+      function switchToMonthly(year, monthIdx) {
+        if (typeof year === 'number') currentYear = year;
+        if (typeof monthIdx === 'number') currentMonth = monthIdx;
+        activeView = 'monthly';
+        editingHabitId = null;
+        hideAllViews();
+        document.getElementById('monthlyView').classList.remove('hidden');
+        renderMonthlyView();
+      }
+
+      function switchToYearly(year) {
+        if (typeof year === 'number') yearlyViewYear = year;
+        activeView = 'yearly';
+        editingHabitId = null;
+        hideAllViews();
+        document.getElementById('yearlyView').classList.remove('hidden');
+        renderYearlyView();
+      }
+
+      function switchToTheme() {
+        activeView = 'theme';
+        editingHabitId = null;
+        hideAllViews();
+        document.getElementById('themeView').classList.remove('hidden');
+      }
+
+      function switchToManage() {
+        activeView = 'manage';
+        editingHabitId = null;
+        hideAllViews();
+        document.getElementById('manageView').classList.remove('hidden');
+        renderManageView();
+      }
+
+      function switchToSettings() {
+        activeView = 'settings';
+        editingHabitId = null;
+        hideAllViews();
+        document.getElementById('settingsView').classList.remove('hidden');
+        document.getElementById('settingsNameInput').value = state.userName || '';
+        updateAccountUI();
+      }
+
+      function switchToAccount() {
+        activeView = 'account';
+        editingHabitId = null;
+        hideAllViews();
+        document.getElementById('accountView').classList.remove('hidden');
+        updateAccountUI();
+      }
+
+      function showOnboardingIfNeeded() {
+        const loginEl = document.getElementById('loginOnboardingScreen');
+        const welcomeEl = document.getElementById('welcomeScreen');
+        if (!state.onboarded) {
+          loginEl.classList.remove('hidden');
+          welcomeEl.classList.add('hidden');
+        } else {
+          loginEl.classList.add('hidden');
+          welcomeEl.classList.add('hidden');
+        }
+      }
+
+      function showConfirm(title, message, onConfirm) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+        confirmCallback = onConfirm;
+        document.getElementById('confirmModal').classList.remove('hidden');
+      }
+
+      function openLegalDocument(type) {
+        const titleEl = document.getElementById('legalModalTitle');
+        const bodyEl = document.getElementById('legalModalBody');
+        if (type === 'terms') {
+          titleEl.textContent = 'Terms of Use';
+          bodyEl.innerHTML = `
+            <p><strong>1. Personal Use:</strong> Habit Tracker is a personal habit-tracking notebook provided as-is for daily consistency and self-improvement.</p>
+            <p><strong>2. Data Responsibility:</strong> Your habits, daily ticks, sleep logs, and preferences are stored locally in your browser. If you sign in, a backup copy is synced to Habit Tracker's cloud backend.</p>
+            <p><strong>3. No Medical Advice:</strong> Sleep and habit tracking features are for personal awareness only and do not constitute medical or professional advice.</p>
+          `;
+        } else {
+          titleEl.textContent = 'Privacy Policy';
+          bodyEl.innerHTML = `
+            <p><strong>1. Local-First Storage:</strong> By default, Habit Tracker stores your journal locally on your device using browser <code>localStorage</code>. You can use the app completely offline without creating an account.</p>
+            <p><strong>2. Optional Cloud Sync:</strong> If you choose to sign in, your journal data is synced to Habit Tracker's hosted Supabase backend protected by Row Level Security so only your authenticated account can access your records.</p>
+            <p><strong>3. Account &amp; Data Deletion:</strong> We never sell your data. You can erase local data anytime from Settings → Notebook Utilities → Reset All Data, or permanently delete your cloud account and synced data from Settings → Account &amp; Cloud Sync → Delete Account.</p>
+          `;
+        }
+        document.getElementById('legalModal').classList.remove('hidden');
+      }
+
+      function renderMonthPickerGrid() {
+        document.getElementById('pickerYearDisplay').textContent = String(pickerYear);
+        const grid = document.getElementById('pickerMonthsGrid');
+        grid.innerHTML = MONTH_SHORT.map((mName, idx) => {
+          const isSelected = pickerYear === currentYear && idx === currentMonth;
+          return `<button type="button" data-pick-month="${idx}" class="nb-btn font-mono ${isSelected ? 'choice-active' : ''}" style="padding:8px 4px; font-size:0.78rem;">${mName}</button>`;
+        }).join('');
+      }
+
+      function wipeLocalJournal() {
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+          LEGACY_KEYS.forEach(k => localStorage.removeItem(k));
+        } catch (err) {
+          // ignore
+        }
+        state = createDefaultState();
+        saveState({ skipTimestamp: true, skipCloudSync: true });
+        applyTheme(state.theme, true);
+        applyFont(state.font, true);
+        updateDrawerGreeting();
+      }
+
+      // =======================================================
+      // EVENT BINDINGS
+      // =======================================================
+      function bindEvents() {
+        // Mount single reusable auth component in both places
+        mountAuthBlock('onboardingAuthMount', {
+          scope: 'onboarding',
+          onAuthSuccess: () => {
+            document.getElementById('loginOnboardingScreen').classList.add('hidden');
+            if (!state.onboarded) {
+              document.getElementById('welcomeNameInput').value = state.userName || '';
+              document.getElementById('welcomeScreen').classList.remove('hidden');
+            } else {
+              switchToMonthly();
+            }
+          }
+        });
+
+        mountAuthBlock('accountAuthMount', {
+          scope: 'account',
+          onAuthSuccess: () => {
+            updateAccountUI();
+          }
+        });
+
+        // Onboarding Step 1 -> Step 2 (Continue without an account)
+        document.getElementById('continueWithoutAccountBtn').addEventListener('click', () => {
+          document.getElementById('loginOnboardingScreen').classList.add('hidden');
+          document.getElementById('welcomeNameInput').value = state.userName || '';
+          document.getElementById('welcomeScreen').classList.remove('hidden');
+          setTimeout(() => document.getElementById('welcomeNameInput').focus(), 60);
+        });
+
+        // Onboarding Step 2 -> Home
+        function completeOnboarding() {
+          const nameVal = document.getElementById('welcomeNameInput').value.trim().slice(0, 40);
+          state.userName = nameVal;
+          state.onboarded = true;
+          saveState();
+          updateDrawerGreeting();
+          document.getElementById('welcomeScreen').classList.add('hidden');
+          switchToMonthly();
+          if (nameVal) showToast(`Welcome, ${nameVal}!`);
+        }
+
+        document.getElementById('startProgressBtn').addEventListener('click', completeOnboarding);
+        document.getElementById('welcomeNameInput').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') completeOnboarding();
+        });
+
+        // Home Sync Badge Click
+        document.getElementById('homeSyncBadge').addEventListener('click', () => {
+          if (currentUser && sbClient) {
+            pushStateToCloud(false);
+          } else {
+            switchToAccount();
+          }
+        });
+
+        // Delegated Clicks (Drawer, Back Home, Sync Now)
+        document.addEventListener('click', async (e) => {
+          if (e.target.closest('[data-open-drawer]')) { openDrawer(); return; }
+          if (e.target.closest('[data-back-home]')) { switchToMonthly(); return; }
+          if (e.target.closest('[data-sync-now]')) { await pushStateToCloud(false); return; }
+        });
+
+        document.getElementById('closeDrawerBtn').addEventListener('click', closeDrawer);
+        document.getElementById('drawerBackdrop').addEventListener('click', closeDrawer);
+
+        // 5 Drawer Menu Items
+        document.getElementById('menuHomeBtn').addEventListener('click', () => { closeDrawer(); switchToMonthly(); });
+        document.getElementById('menuAnalysisBtn').addEventListener('click', () => { closeDrawer(); switchToYearly(currentYear); });
+        document.getElementById('menuThemeBtn').addEventListener('click', () => { closeDrawer(); switchToTheme(); });
+        document.getElementById('menuManageHabitBtn').addEventListener('click', () => { closeDrawer(); switchToManage(); });
+        document.getElementById('menuSettingsBtn').addEventListener('click', () => { closeDrawer(); switchToSettings(); });
+
+        // Account Sub-Page Navigation
+        document.getElementById('openAccountPageBtn').addEventListener('click', switchToAccount);
+        document.getElementById('manageAccountPageBtn').addEventListener('click', switchToAccount);
+        document.getElementById('backToSettingsBtn').addEventListener('click', switchToSettings);
+
+        // Sync Conflict Modal Actions
+        document.getElementById('conflictUseCloudBtn').addEventListener('click', () => {
+          document.getElementById('syncConflictModal').classList.add('hidden');
+          if (pendingCloudConflictData) {
+            applyCloudState(pendingCloudConflictData);
+            pendingCloudConflictData = null;
+            showToast('Cloud journal loaded');
+          }
+        });
+
+        document.getElementById('conflictKeepLocalBtn').addEventListener('click', async () => {
+          document.getElementById('syncConflictModal').classList.add('hidden');
+          pendingCloudConflictData = null;
+          await pushStateToCloud(false);
+        });
+
+        // Shared-Device Sign Out Modal Actions
+        document.getElementById('openSignOutModalBtn').addEventListener('click', () => {
+          document.getElementById('signOutModal').classList.remove('hidden');
+        });
+
+        document.getElementById('signOutCancelBtn').addEventListener('click', () => {
+          document.getElementById('signOutModal').classList.add('hidden');
+        });
+
+        async function performSignOut(clearLocal) {
+          document.getElementById('signOutModal').classList.add('hidden');
+          if (sbClient) {
+            try { await sbClient.auth.signOut(); } catch (err) { /* ignore */ }
+          }
+          currentUser = null;
+          hasPendingSync = false;
+          needsSync = false;
+          if (clearLocal) {
+            wipeLocalJournal();
+            switchToMonthly();
+            showOnboardingIfNeeded();
+            showToast('Signed out and cleared this device');
+          } else {
+            updateAccountUI();
+            showToast('Signed out (local copy kept)');
+          }
+        }
+
+        document.getElementById('signOutAndClearBtn').addEventListener('click', () => performSignOut(true));
+        document.getElementById('signOutKeepLocalBtn').addEventListener('click', () => performSignOut(false));
+
+        // Delete Account (Double-Check Confirmation)
+        document.getElementById('deleteAccountBtn').addEventListener('click', () => {
+          showConfirm(
+            'Delete Account?',
+            'This will permanently delete your cloud journal data and remove your account. This action cannot be undone.',
+            async () => {
+              if (!sbClient || !currentUser) return;
+              try {
+                await sbClient.from('user_journals').delete().eq('user_id', currentUser.id);
+                try {
+                  await sbClient.rpc('delete_user_account');
+                } catch (rpcErr) {
+                  // Gracefully ignore if optional delete_user_account RPC is not installed yet
+                }
+                await sbClient.auth.signOut();
+              } catch (err) {
+                // Continue clearing local state
+              }
+              currentUser = null;
+              hasPendingSync = false;
+              needsSync = false;
+              wipeLocalJournal();
+              updateAccountUI();
+              switchToMonthly();
+              showOnboardingIfNeeded();
+              showToast('Account and journal data deleted');
+            }
+          );
+        });
+
+        // Theme & Font Controls
+        document.querySelectorAll('.theme-choice-btn').forEach(btn => {
+          btn.addEventListener('click', () => applyTheme(btn.getAttribute('data-theme-choice')));
+        });
+        document.querySelectorAll('.font-choice-btn').forEach(btn => {
+          btn.addEventListener('click', () => applyFont(btn.getAttribute('data-font-choice')));
+        });
+
+        // Month Navigation
+        document.getElementById('prevMonthBtn').addEventListener('click', () => {
+          if (currentMonth === 0) { currentMonth = 11; currentYear--; }
+          else { currentMonth--; }
+          renderMonthlyView();
+        });
+
+        document.getElementById('nextMonthBtn').addEventListener('click', () => {
+          if (currentMonth === 11) { currentMonth = 0; currentYear++; }
+          else { currentMonth++; }
+          renderMonthlyView();
+        });
+
+        // Month Picker Modal
+        document.getElementById('monthPickerBtn').addEventListener('click', () => {
+          pickerYear = currentYear;
+          renderMonthPickerGrid();
+          document.getElementById('monthPickerModal').classList.remove('hidden');
+        });
+        document.getElementById('pickerPrevYearBtn').addEventListener('click', () => { pickerYear--; renderMonthPickerGrid(); });
+        document.getElementById('pickerNextYearBtn').addEventListener('click', () => { pickerYear++; renderMonthPickerGrid(); });
+        document.getElementById('pickerMonthsGrid').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-pick-month]');
+          if (!btn) return;
+          currentYear = pickerYear;
+          currentMonth = Number(btn.getAttribute('data-pick-month'));
+          document.getElementById('monthPickerModal').classList.add('hidden');
+          renderMonthlyView();
+        });
+        document.getElementById('closePickerBtn').addEventListener('click', () => {
+          document.getElementById('monthPickerModal').classList.add('hidden');
+        });
+
+        // Habit Grid Cell Click & Keyboard Delegation
+        const habitTbody = document.getElementById('habitTableBody');
+        habitTbody.addEventListener('click', (e) => {
+          const cell = e.target.closest('td[data-habit-id]');
+          if (!cell) return;
+          toggleHabitCell(cell.getAttribute('data-habit-id'), Number(cell.getAttribute('data-day')), cell);
+        });
+        habitTbody.addEventListener('keydown', (e) => {
+          if (e.key !== 'Enter' && e.key !== ' ') return;
+          const cell = e.target.closest('td[data-habit-id]');
+          if (!cell) return;
+          e.preventDefault();
+          toggleHabitCell(cell.getAttribute('data-habit-id'), Number(cell.getAttribute('data-day')), cell);
+        });
+
+        // Inline + Add Habit (Home)
+        const inlineBox = document.getElementById('inlineAddHabitBox');
+        const inlineInput = document.getElementById('inlineHabitInput');
+
+        function closeInlineAdd() {
+          inlineInput.value = '';
+          inlineBox.classList.add('hidden');
+        }
+
+        function submitInlineAdd() {
+          const name = inlineInput.value.trim();
+          if (!name) {
+            showToast('Please enter a habit name');
+            inlineInput.focus();
+            return;
+          }
+          state.habits.push({
+            id: `h_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            name,
+            createdAt: getTodayKey()
+          });
+          saveState();
+          closeInlineAdd();
+          renderMonthlyView();
+          showToast('Habit added');
+        }
+
+        document.getElementById('showAddHabitBtn').addEventListener('click', () => {
+          inlineBox.classList.remove('hidden');
+          inlineInput.focus();
+        });
+        document.getElementById('inlineAddDoneBtn').addEventListener('click', submitInlineAdd);
+        document.getElementById('inlineAddCancelBtn').addEventListener('click', closeInlineAdd);
+        inlineInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') submitInlineAdd();
+          else if (e.key === 'Escape') closeInlineAdd();
+        });
+
+        // Sleep Tracker Delegation & Modal
+        document.getElementById('sleepGraphContainer').addEventListener('click', (e) => {
+          const rect = e.target.closest('[data-sleep-day]');
+          if (!rect) return;
+          openSleepModal(Number(rect.getAttribute('data-sleep-day')));
+        });
+
+        const sleepInput = document.getElementById('sleepHoursInput');
+        const sleepErr = document.getElementById('sleepErrorMsg');
+
+        function saveSleepEntry() {
+          if (activeSleepDay === null) return;
+          const raw = sleepInput.value.trim();
+          const mKey = getMonthKey(currentYear, currentMonth);
+
+          if (raw === '') {
+            if (state.sleep[mKey]) delete state.sleep[mKey][activeSleepDay];
+            saveState();
+            document.getElementById('sleepModal').classList.add('hidden');
+            renderSleepGraph();
+            return;
+          }
+
+          const val = Number(raw);
+          if (!Number.isFinite(val) || val < 0 || val > 12) {
+            sleepErr.textContent = 'Enter a valid number between 0 and 12.';
+            sleepErr.classList.remove('hidden');
+            return;
+          }
+
+          if (!state.sleep[mKey]) state.sleep[mKey] = {};
+          state.sleep[mKey][activeSleepDay] = Math.round(val * 10) / 10;
+          saveState();
+          document.getElementById('sleepModal').classList.add('hidden');
+          renderSleepGraph();
+        }
+
+        document.getElementById('saveSleepBtn').addEventListener('click', saveSleepEntry);
+        sleepInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') saveSleepEntry();
+          else if (e.key === 'Escape') document.getElementById('sleepModal').classList.add('hidden');
+        });
+        document.getElementById('clearSleepBtn').addEventListener('click', () => {
+          if (activeSleepDay === null) return;
+          const mKey = getMonthKey(currentYear, currentMonth);
+          if (state.sleep[mKey]) delete state.sleep[mKey][activeSleepDay];
+          saveState();
+          document.getElementById('sleepModal').classList.add('hidden');
+          renderSleepGraph();
+        });
+        document.getElementById('cancelSleepBtn').addEventListener('click', () => {
+          document.getElementById('sleepModal').classList.add('hidden');
+        });
+
+        // Yearly View Controls
+        document.getElementById('prevYearBtn').addEventListener('click', () => { yearlyViewYear--; renderYearlyView(); });
+        document.getElementById('nextYearBtn').addEventListener('click', () => { yearlyViewYear++; renderYearlyView(); });
+
+        // Manage Habits Page Controls
+        const manageNewInput = document.getElementById('manageNewHabitInput');
+        function submitManageAdd() {
+          const name = manageNewInput.value.trim();
+          if (!name) {
+            showToast('Please enter a habit name');
+            manageNewInput.focus();
+            return;
+          }
+          state.habits.push({
+            id: `h_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            name,
+            createdAt: getTodayKey()
+          });
+          saveState();
+          manageNewInput.value = '';
+          renderManageView();
+          showToast('Habit added');
+        }
+        document.getElementById('manageAddHabitBtn').addEventListener('click', submitManageAdd);
+        manageNewInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') submitManageAdd();
+        });
+
+        const manageList = document.getElementById('manageHabitsList');
+        manageList.addEventListener('click', (e) => {
+          const upBtn = e.target.closest('[data-move-up-id]');
+          if (upBtn) {
+            const id = upBtn.getAttribute('data-move-up-id');
+            const idx = state.habits.findIndex(h => h.id === id);
+            if (idx > 0) {
+              [state.habits[idx - 1], state.habits[idx]] = [state.habits[idx], state.habits[idx - 1]];
+              saveState();
+              renderManageView();
+            }
+            return;
+          }
+
+          const downBtn = e.target.closest('[data-move-down-id]');
+          if (downBtn) {
+            const id = downBtn.getAttribute('data-move-down-id');
+            const idx = state.habits.findIndex(h => h.id === id);
+            if (idx >= 0 && idx < state.habits.length - 1) {
+              [state.habits[idx], state.habits[idx + 1]] = [state.habits[idx + 1], state.habits[idx]];
+              saveState();
+              renderManageView();
+            }
+            return;
+          }
+
+          const editBtn = e.target.closest('[data-start-edit-id]');
+          if (editBtn) {
+            editingHabitId = editBtn.getAttribute('data-start-edit-id');
+            renderManageView();
+            return;
+          }
+
+          const cancelBtn = e.target.closest('[data-cancel-edit-id]');
+          if (cancelBtn) {
+            editingHabitId = null;
+            renderManageView();
+            return;
+          }
+
+          const saveBtn = e.target.closest('[data-save-edit-id]');
+          if (saveBtn) {
+            const id = saveBtn.getAttribute('data-save-edit-id');
+            const inp = manageList.querySelector(`[data-edit-input-id="${CSS.escape(id)}"]`);
+            const newName = inp ? inp.value.trim() : '';
+            if (!newName) {
+              showToast('Habit name cannot be empty');
+              return;
+            }
+            const target = state.habits.find(h => h.id === id);
+            if (target) target.name = newName;
+            editingHabitId = null;
+            saveState();
+            renderManageView();
+            showToast('Habit updated');
+            return;
+          }
+
+          const delBtn = e.target.closest('[data-delete-habit-id]');
+          if (delBtn) {
+            const id = delBtn.getAttribute('data-delete-habit-id');
+            const target = state.habits.find(h => h.id === id);
+            if (!target) return;
+            showConfirm(
+              'Delete Habit?',
+              `Remove "${target.name}" from your habit list?`,
+              () => {
+                state.habits = state.habits.filter(h => h.id !== id);
+                saveState();
+                renderManageView();
+                showToast('Habit deleted');
+              }
+            );
+          }
+        });
+
+        manageList.addEventListener('keydown', (e) => {
+          const inp = e.target.closest('[data-edit-input-id]');
+          if (!inp) return;
+          if (e.key === 'Enter') {
+            const id = inp.getAttribute('data-edit-input-id');
+            const newName = inp.value.trim();
+            if (!newName) {
+              showToast('Habit name cannot be empty');
+              return;
+            }
+            const target = state.habits.find(h => h.id === id);
+            if (target) target.name = newName;
+            editingHabitId = null;
+            saveState();
+            renderManageView();
+            showToast('Habit updated');
+          } else if (e.key === 'Escape') {
+            editingHabitId = null;
+            renderManageView();
+          }
+        });
+
+        // Settings Page Controls
+        document.getElementById('saveSettingsNameBtn').addEventListener('click', () => {
+          state.userName = document.getElementById('settingsNameInput').value.trim().slice(0, 40);
+          saveState();
+          updateDrawerGreeting();
+          showToast('Name saved');
+        });
+
+        document.getElementById('resetMonthBtn').addEventListener('click', () => {
+          const mLabel = `${MONTH_NAMES[currentMonth]} ${currentYear}`;
+          showConfirm(
+            'Reset Month Data?',
+            `Clear all habit ticks and sleep logs for ${mLabel}? Other months will not be affected.`,
+            () => {
+              const mKey = getMonthKey(currentYear, currentMonth);
+              delete state.ticks[mKey];
+              delete state.sleep[mKey];
+              saveState();
+              showToast(`${mLabel} reset`);
+              switchToMonthly();
+            }
+          );
+        });
+
+        document.getElementById('resetAllDataBtn').addEventListener('click', () => {
+          showConfirm(
+            'Reset All Data?',
+            'This will permanently erase all local habits, tracking history, sleep logs, theme settings, and return you to the setup flow.',
+            () => {
+              wipeLocalJournal();
+              switchToMonthly();
+              showOnboardingIfNeeded();
+              showToast('All data reset');
+            }
+          );
+        });
+
+        // Feedback Modal
+        document.getElementById('sendFeedbackBtn').addEventListener('click', () => {
+          document.getElementById('feedbackTextarea').value = '';
+          document.getElementById('feedbackModal').classList.remove('hidden');
+          setTimeout(() => document.getElementById('feedbackTextarea').focus(), 40);
+        });
+        document.getElementById('cancelFeedbackBtn').addEventListener('click', () => {
+          document.getElementById('feedbackModal').classList.add('hidden');
+        });
+        document.getElementById('submitFeedbackBtn').addEventListener('click', () => {
+          const text = document.getElementById('feedbackTextarea').value.trim();
+          if (!text) {
+            showToast('Please write a short message first');
+            return;
+          }
+          document.getElementById('feedbackModal').classList.add('hidden');
+          showToast('Thank you for your feedback!');
+        });
+
+        // Share Button
+        document.getElementById('shareAppBtn').addEventListener('click', async () => {
+          const shareText = "I'm tracking my daily habits with Habit Tracker — Every little progress tells a story.";
+          if (navigator.share) {
+            try {
+              await navigator.share({ title: 'Habit Tracker', text: shareText });
+              return;
+            } catch (err) {
+              if (err && err.name === 'AbortError') return;
+            }
+          }
+          const ok = copyTextToClipboard(shareText);
+          showToast(ok ? 'Copied to clipboard!' : 'Could not copy share message');
+        });
+
+        // Legal Section & Modal
+        document.getElementById('toggleLegalBtn').addEventListener('click', () => {
+          const box = document.getElementById('legalLinksBox');
+          const chevron = document.getElementById('legalChevron');
+          const isHidden = box.classList.toggle('hidden');
+          chevron.textContent = isHidden ? '▾' : '▴';
+          document.getElementById('toggleLegalBtn').setAttribute('aria-expanded', String(!isHidden));
+        });
+        document.getElementById('openTermsBtn').addEventListener('click', () => openLegalDocument('terms'));
+        document.getElementById('openPrivacyBtn').addEventListener('click', () => openLegalDocument('privacy'));
+        document.getElementById('closeLegalModalBtn').addEventListener('click', () => {
+          document.getElementById('legalModal').classList.add('hidden');
+        });
+
+        // Confirm Modal Controls
+        document.getElementById('confirmCancelBtn').addEventListener('click', () => {
+          confirmCallback = null;
+          document.getElementById('confirmModal').classList.add('hidden');
+        });
+        document.getElementById('confirmOkBtn').addEventListener('click', () => {
+          document.getElementById('confirmModal').classList.add('hidden');
+          if (typeof confirmCallback === 'function') {
+            const fn = confirmCallback;
+            confirmCallback = null;
+            fn();
+          }
+        });
+
+        // Backdrop Click to Close Modals
+        ['monthPickerModal', 'sleepModal', 'confirmModal', 'signOutModal', 'feedbackModal', 'legalModal'].forEach(id => {
+          const modal = document.getElementById(id);
+          modal.addEventListener('click', (e) => {
+            if (e.target === modal) modal.classList.add('hidden');
+          });
+        });
+
+        // Flush pending sync on tab hide / page unload & retry on online
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'hidden') {
+            flushPendingSync();
+          } else {
+            checkDayRollover();
+          }
+        });
+        window.addEventListener('pagehide', flushPendingSync);
+        window.addEventListener('online', () => {
+          if (needsSync || hasPendingSync) {
+            pushStateToCloud(true);
+          }
+        });
+
+        // Midnight Rollover Check
+        function checkDayRollover() {
+          const todayKey = getTodayKey();
+          if (todayKey !== lastKnownTodayKey) {
+            lastKnownTodayKey = todayKey;
+            if (activeView === 'monthly') renderMonthlyView();
+            else if (activeView === 'yearly') renderYearlyView();
+          }
+        }
+        setInterval(checkDayRollover, 60000);
+      }
+
+      // =======================================================
+      // INITIALIZE APPLICATION
+      // =======================================================
+      applyTheme(state.theme, true);
+      applyFont(state.font, true);
+      updateDrawerGreeting();
+      bindEvents();
+      initManageDragAndDrop();
+      renderMonthlyView();
+      showOnboardingIfNeeded();
+      initSupabaseClient();
+    })();
+  </script>
+</body>
+</html>
