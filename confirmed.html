@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Email Confirmed – Habit Tracker</title>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Patrick+Hand&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background-color: #F9F5EB;
+      color: #2C2A29;
+      font-family: 'Patrick Hand', cursive, sans-serif;
+      background-image:
+        linear-gradient(to right, rgba(118, 108, 92, 0.13) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(118, 108, 92, 0.13) 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+    .card {
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+      padding: 32px 24px;
+      border: 1.5px solid rgba(44, 42, 41, 0.45);
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.55);
+    }
+    .check {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      border: 1.5px solid #2E6F40;
+      background: rgba(46, 111, 64, 0.10);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #2E6F40;
+      font-size: 28px;
+    }
+    h1 {
+      font-family: 'Caveat', cursive, sans-serif;
+      font-size: 2.3rem;
+      margin-bottom: 8px;
+    }
+    p {
+      color: #6A645E;
+      font-size: 1.05rem;
+      margin-bottom: 24px;
+      line-height: 1.4;
+    }
+    a.btn {
+      display: inline-block;
+      padding: 10px 24px;
+      border: 1.5px solid rgba(46, 111, 64, 0.6);
+      border-radius: 3px;
+      background: rgba(46, 111, 64, 0.12);
+      color: #2E6F40;
+      text-decoration: none;
+      font-family: 'Caveat', cursive, sans-serif;
+      font-size: 1.55rem;
+      font-weight: 700;
+    }
+    a.btn:hover { background: rgba(46, 111, 64, 0.2); }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="check">✓</div>
+    <h1>Email Confirmed!</h1>
+    <p>Your Habit Tracker account is verified and ready to sync across your devices.</p>
+    <a class="btn" href="./">Open Habit Tracker →</a>
+  </div>
+</body>
+</html>
